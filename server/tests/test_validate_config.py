@@ -4,7 +4,7 @@ Exits (SystemExit) on any problem so a bad config.yaml fails fast at startup.
 """
 import pytest
 
-from server import validate_config
+from server import place_name, validate_config
 
 
 def base():
@@ -181,10 +181,14 @@ def test_every_page_uses_the_classic_theme_unless_set():
     c = base()
     c["pages"] = {"hourly": {"theme": "classic"}}
     assert validate_config(c).page_themes["hourly"] == "classic"
+    c["pages"] = {"current": {"theme": "skyline"}}
+    assert validate_config(c).page_themes["current"] == "skyline"
 
 
 @pytest.mark.parametrize("pages, words", [
     ({"today": {"theme": "neon"}}, "pages.today.theme 'neon' does not exist (choose from: classic)"),
+    ({"current": {"theme": "neon"}}, "pages.current.theme 'neon' does not exist (choose from: classic, skyline)"),
+    ({"today": {"theme": "skyline"}}, "pages.today.theme 'skyline' has no today page"),
     ({"weekly": {"theme": "classic"}}, "pages.weekly: no such page (choose from: today, current, hourly, daily, tomorrow)"),
     ({"today": "classic"}, "pages.today must hold settings, such as theme: classic"),
     (["today"], "pages must name page types"),
@@ -241,7 +245,7 @@ def test_a_picture_size_belongs_to_a_theme_and_a_page():
 
 
 @pytest.mark.parametrize("themes, words", [
-    ({"neon": {"today": {"picture_size": 50}}}, "themes.neon: no such theme (choose from: classic)"),
+    ({"neon": {"today": {"picture_size": 50}}}, "themes.neon: no such theme (choose from: classic, skyline)"),
     ({"classic": {"weekly": {"picture_size": 50}}}, "themes.classic.weekly: the theme has no such page"),
     ({"classic": {"today": 50}}, "themes.classic.today must hold settings, such as picture_size: 50"),
     ({"classic": {"today": {"picture_size": 0}}}, "themes.classic.today.picture_size must be a percent"),
@@ -255,3 +259,8 @@ def test_a_bad_picture_size_is_a_clear_error(themes, words, caplog):
     with pytest.raises(SystemExit):
         validate_config(c)
     assert words in caplog.text
+
+
+@pytest.mark.parametrize("location, name", [("Cork,IE", "Cork"), ("Cork", "Cork"), ("New York, US", "New York")])
+def test_pages_show_the_place_before_any_comma(location, name):
+    assert place_name(location) == name

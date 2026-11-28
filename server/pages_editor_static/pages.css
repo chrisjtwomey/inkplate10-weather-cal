@@ -63,6 +63,7 @@ button.link { padding: 0; border: 0; background: none; color: var(--soft); text-
 .side { flex: 1 1 18rem; max-width: 34rem; display: flex; flex-direction: column; gap: 24px; }
 .side h3 { margin: 0; }
 .side section { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.side section[hidden] { display: none; }
 .side .heading { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .side .view, #framing-tools { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .side .view { padding-top: 20px; border-top: 1px solid var(--faint); }

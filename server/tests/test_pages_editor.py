@@ -78,7 +78,9 @@ def test_the_editor_names_the_page_types_themes_and_maps(parts):
     soup = BeautifulSoup(client.get("/pages").data, "html.parser")
     numbers = json.loads(soup.find(id="numbers").string)
     assert numbers["pageTypes"] == list(PAGE_TYPES) and numbers["maps"] == ["classic"]
-    assert numbers["themes"]["classic"] == {"label": "Classic", "pages": list(PAGE_TYPES)}
+    classic = numbers["themes"]["classic"]
+    assert (classic["label"], classic["pages"], set(classic["pictures"])) == ("Classic", list(PAGE_TYPES), set(PAGE_TYPES))
+    assert numbers["themes"]["skyline"] == {"label": "Skyline (Cork)", "pages": ["current"], "pictures": []}
     assert soup.find("script", src="pages/assets/pages.js") and soup.find("a", href="settings")
     sizes = numbers["sizes"]["classic"]
     assert set(sizes) == {"today", "current", "tomorrow"}

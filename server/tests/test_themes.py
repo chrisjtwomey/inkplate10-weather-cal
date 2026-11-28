@@ -64,7 +64,7 @@ def data():
 @pytest.mark.parametrize("theme, page_type, picture, size", CASES,
                          ids=[f"{t}-{p}-{pic}-{s[0] and round(s[0])}" for t, p, pic, s in CASES])
 def test_every_page_keeps_the_theme_contract(data, theme, page_type, picture, size):
-    page = page_class(theme, page_type)(825, 1200, picture=picture, words=THEMES[theme].words,
+    page = page_class(theme, page_type)(825, 1200, picture=picture, words=THEMES[theme].words, place=PLACE,
                                         picture_height=size[0], default_picture_height=size[1])
     with freeze_time(NOW):
         page.template(**{k: data[k] for k in page.requires})     # its own data only

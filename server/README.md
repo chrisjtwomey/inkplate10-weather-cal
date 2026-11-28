@@ -35,8 +35,8 @@ cp config.example.yaml config.yaml
 | `google.apikey` | – (required for `google`) | The Google API key, for the map. |
 | `google.staticmaps_mapid` | – (required for `google`) | The map ID, for the map's style. |
 | `geoapify.apikey` | – (required for `geoapify`) | The Geoapify API key, for the map. |
-| `location` | – (required) | The place to show, such as `Dublin` or `Cork,IE`. |
-| `pages.today.theme`, `.current.theme`, `.hourly.theme`, `.daily.theme`, `.tomorrow.theme` | `classic` | The page's layout and its words. `classic` is the only theme for now. Set in the [Pages](#pages) editor. |
+| `location` | – (required) | The place to show, such as `Dublin` or `Cork,IE`. Pages name it by the part before any comma: `Cork,IE` shows Cork. |
+| `pages.today.theme`, `.current.theme`, `.hourly.theme`, `.daily.theme`, `.tomorrow.theme` | `classic` | The page's layout and its words: `classic` on any page, or `skyline` on the current page only. Skyline has no picture, so the photos, map and picture size below do not apply to it. Set in the [Pages](#pages) editor. |
 | `pages.<page>.photos` | – | The page's own photos, by id, one each day in this order. Without it, the page shows its map. Set in the [Pages](#pages) editor. |
 | `pages.<page>.map` | `classic` | The kind of map the page shows when it has no photos. `classic` is the only kind for now. |
 | `themes.<theme>.<page>.picture_size` | the theme's own | How tall the page's picture is in that theme, as a percent of `image.innerHeight`. Set in the [Pages](#pages) editor; **Default size** there takes the key out. Each theme keeps its own size for each page, and holds it inside the range the theme allows. Classic's today, current and tomorrow pages take from 34% to 67% on a bare panel (42% by default): the picture stops where the page's footer starts, and the faint weather icon draws over its lower part. A taller picture moves the text down by 0.4 of the change and makes the fade longer by the rest, so the text keeps its contrast; a soft white glow fades in behind the text as the picture grows past its default, full at 30% taller, and the text may run into the footer. Classic's hourly and daily pages keep a fixed size. |
@@ -157,7 +157,8 @@ lays it out.
   photos, and the page's own photo list. With one photo, the page shows that
   photo each day; with more, it shows the next one each day, in this order.
   **Choose photos** opens the photos. Drag a photo to move it in the list, and
-  **×** takes it off the page.
+  **×** takes it off the page. Picture is hidden while the page's theme has no
+  picture.
 - **Picture size** sets how tall the picture is, when the page's theme lets it
   change. Drag the grip on the picture's bottom edge, or use the slider. The
   grip shows while the pointer is over the photo, and always on a touch screen.
@@ -170,6 +171,12 @@ lays it out.
 - **Panel view** shows the page as the server draws it for the display, in its
   four greys. The editor's own view draws the pencil effect in the browser, so it
   can follow each drag at once.
+
+The **Skyline (Cork)** theme draws the current page as its words over a picture
+of Cork's skyline, by night or by day as the weather provider says. The picture
+sits at the bottom of the page's inner area, so a shorter `image.innerHeight`
+crops sky, not the river or the words. Its fonts, Bodoni Moda and Cinzel, ship
+beside it in `views/html/skyline/` under the SIL Open Font License.
 
 Each change to the theme, the map or the list is saved and the page redrawn at
 once, with no restart.

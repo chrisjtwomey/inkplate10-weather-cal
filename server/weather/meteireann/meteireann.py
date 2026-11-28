@@ -265,7 +265,7 @@ class MetEireannService(WeatherService):
     def get_current_conditions(self) -> dict:
         cached = self.cache.get("current_conditions")
         if cached is not None:
-            return cached
+            return {**cached, "is_day": not self._is_night(datetime.now(tz=timezone.utc))}
 
         instants, _ = self._parse_entries()
         if not instants:
@@ -310,6 +310,7 @@ class MetEireannService(WeatherService):
             "humidity": round(humidity),
             "uv_index": None,
             "weather_text": None,
+            "is_day": not self._is_night(now_utc),
         }
         self.cache.set("current_conditions", result)
         return result

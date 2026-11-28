@@ -243,6 +243,7 @@ class AccuweatherService(WeatherService):
             "humidity": data["RelativeHumidity"],
             "uv_index": data.get("UVIndex"),
             "weather_text": data.get("WeatherText"),
+            "is_day": bool(data.get("IsDayTime", True)),
         }
 
         self.cache.set("current_conditions", conditions)

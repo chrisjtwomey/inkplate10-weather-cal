@@ -110,6 +110,7 @@ only the arguments its constructor declares.
 
 - A provider can leave out the keys no page reads: `feels_like`, `wind`, `humidity` and `uv_index` in the current conditions, `feels_like`, `wind`, `humidity` and `pollen` in the daily summary, `humidity` in an hourly entry, and `pollen`, `hours_of_rain` and `night_phrase` in a 5-day entry.
 - `value`, `min` and `max` are the real temperature. Only `feels_like` holds the temperature it feels like.
+- `is_day` in the current conditions says whether the sun is up where the weather is, now. A page takes its day or night look from it, so give it for every condition, not only clear skies.
 
 **`get_current_conditions()`**
 ```python
@@ -120,6 +121,7 @@ only the arguments its constructor declares.
     "humidity": 64,                        # percent
     "uv_index": 3,                         # or None
     "weather_text": "Partly sunny",
+    "is_day": True,                        # the sun is up where the weather is
 }
 ```
 

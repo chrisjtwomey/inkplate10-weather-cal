@@ -1,0 +1,25 @@
+/* The Skyline theme's page: text over a background picture, white by night and black by day. */
+@font-face { font-family: "Bodoni Moda"; src: url("BodoniModa.ttf") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "Cinzel"; src: url("Cinzel.ttf") format("truetype"); font-weight: 400 900; }
+
+body.night { --ink: #fff; --soft: #aaa; --below: #000; }
+body.day { --ink: #000; --soft: #555; --below: #fff; }
+
+body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
+.scene {
+  color: var(--ink);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+}
+body.night .scene { background-image: url("night.png"); }
+body.day .scene { background-image: url("day.png"); }
+
+#temp { position: absolute; left: 52px; top: 30px; margin: 0;
+        font-family: "Bodoni Moda", serif; font-size: 250px; font-weight: 400; line-height: 1; }
+#cond { position: absolute; left: 60px; top: 290px; margin: 0;
+        font-family: "Bodoni Moda", serif; font-size: 62px; font-weight: 400; line-height: 1.1; }
+#foot { position: absolute; left: 56px; right: 56px; bottom: 40px; }
+#today { margin: 0; font-family: "Bodoni Moda", serif; font-size: 50px; font-weight: 500; line-height: 1.2; }
+#where { display: flex; justify-content: space-between; margin: 16px 0 0; padding-top: 16px;
+         border-top: 2px solid var(--soft); color: var(--soft);
+         font-family: "Cinzel", serif; font-size: 32px; font-weight: 500; letter-spacing: 4px; line-height: 1.2; }

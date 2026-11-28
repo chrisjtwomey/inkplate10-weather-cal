@@ -81,6 +81,7 @@
     fillChoice("theme", themes.map(([name, t]) => [name, t.label]), s.theme);
     fillChoice("map", N.maps.map((name) => [name, name === "classic" ? "Classic" : name]), s.map);
     $("theme-everywhere").hidden = N.themes[s.theme].pages.every((t) => settings[t].theme === s.theme);
+    document.querySelector(".page-picture").hidden = !N.themes[s.theme].pictures.includes(type);
     drawSize();
   }
 

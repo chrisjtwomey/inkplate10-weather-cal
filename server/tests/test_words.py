@@ -9,7 +9,7 @@ from freezegun import freeze_time
 
 import weather.mock.mock  # noqa: F401  (registers "mock")
 from views.themes import PAGE_TYPES, page_class
-from views.words import CLASSIC
+from views.words import CLASSIC, SKYLINE
 from weather.registry import create
 
 VIEWS = Path(__file__).parent.parent / "views"
@@ -36,6 +36,11 @@ def test_classic_hour_and_day():
 def test_classic_terms():
     assert (CLASSIC.percent(36), CLASSIC.rain(36)) == ("36%", "36% rain")
     assert (CLASSIC["kmh"], CLASSIC["hours"], CLASSIC["uv_medium"]) == ("kph", "hours", "Med")
+
+
+def test_skyline_day_range():
+    assert (SKYLINE.day_range(4, 11), SKYLINE.day_range(7, 7), SKYLINE.day_range(-3, 2)) == (
+        "4–11° today", "7° today", "-3–2° today")
 
 
 def test_no_view_formats_a_date_with_strftime():

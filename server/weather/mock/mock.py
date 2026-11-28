@@ -182,8 +182,9 @@ class MockWeatherService(WeatherService):
             "Partly sunny", "Overcast", "Light rain", "Fog",
             "Cloudy", "Mostly sunny", "Showers",
         ]
+        is_day = 6 <= dt.datetime.now().hour < 20
         return {
-            "icon": rng.choice(_DAY_ICONS),
+            "icon": rng.choice(_DAY_ICONS if is_day else _NIGHT_ICONS),
             "temperature": {
                 "unit": temp_unit,
                 "value": rng.randint(temp_range[0], temp_range[1]),
@@ -197,4 +198,5 @@ class MockWeatherService(WeatherService):
             "humidity": rng.randint(30, 100),
             "uv_index": rng.randint(0, 11),
             "weather_text": rng.choice(_weather_texts),
+            "is_day": is_day,
         }

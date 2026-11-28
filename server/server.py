@@ -43,12 +43,18 @@ log = logging.getLogger("server")
 PAGE_NAMES = PAGE_TYPES
 MAP_KINDS = ("classic",)
 PAGES = dict(THEMES[DEFAULT_THEME].pages)
+def place_name(location: str) -> str:
+    """The location as pages show it: the part before any comma, so "Cork,IE" is "Cork"."""
+    return location.split(",")[0].strip()
+
+
 def page_previewer(geometry: dict, sources: list, preview_dir: str, renderer=None, themes=lambda: {},
-                   sizes=lambda name: {}):
+                   sizes=lambda name: {}, place=lambda: None):
     """A function that draws a page type with a given picture, into its own files so
     the display's pages stay as they are. It raises LookupError when the page is
     not drawn now. ``themes()`` gives each page type's theme; a type missing from
-    it is Classic. ``sizes(page_type)`` gives its picture height arguments."""
+    it is Classic. ``sizes(page_type)`` gives its picture height arguments, and
+    ``place()`` the place name."""
     lock = threading.Lock()
 
     def preview(name: str, picture_url: str) -> bytes:
@@ -56,7 +62,7 @@ def page_previewer(geometry: dict, sources: list, preview_dir: str, renderer=Non
         with lock:
             theme = themes().get(name, DEFAULT_THEME)
             page = page_class(theme, name)(**geometry, picture="photos", renderer=renderer,
-                                           words=THEMES[theme].words, **sizes(name))
+                                           words=THEMES[theme].words, place=place(), **sizes(name))
             page.page_type, page.name, page.png_dir = name, f"preview-{name}", preview_dir
             try:
                 page.template(**{k: {name: picture_url} if k == "photo_urls" else data[k]() for k in page.requires})
@@ -202,7 +208,8 @@ def load_settings(config: dict) -> ServerConfig:
             raise ConfigError(f"pages.{page_type} must hold settings, such as theme: classic (got {block!r})")
         theme = block.get("theme", DEFAULT_THEME)
         if theme not in THEMES:
-            raise ConfigError(f"pages.{page_type}.theme {theme!r} does not exist (choose from: {', '.join(THEMES)})")
+            drawing = [name for name, t in THEMES.items() if page_type in t.pages]
+            raise ConfigError(f"pages.{page_type}.theme {theme!r} does not exist (choose from: {', '.join(drawing)})")
         if page_type not in THEMES[theme].pages:
             raise ConfigError(f"pages.{page_type}.theme {theme!r} has no {page_type} page")
         page_themes[page_type] = theme
@@ -358,7 +365,8 @@ def main():
     def make_page(name: str, settings):
         theme = settings.page_themes[name]
         return page_class(theme, name)(**geometry, picture="photos" if name in photo_pages else "map",
-                                       words=THEMES[theme].words, **sizes(settings, name))
+                                       words=THEMES[theme].words, place=place_name(settings.location),
+                                       **sizes(settings, name))
 
     pages = [make_page(name, cfg) for name in PAGE_TYPES]
     photo_store = PhotoStore(os.path.join(cwd, "data", "photos"))
@@ -419,7 +427,8 @@ def main():
         password_env=PASSWORD_ENV))
     previewer = page_previewer(geometry, sources, os.path.join(cwd, "data", "photos", "previews"),
                                themes=lambda: running["cfg"].page_themes,
-                               sizes=lambda name: sizes(running["cfg"], name))
+                               sizes=lambda name: sizes(running["cfg"], name),
+                               place=lambda: place_name(running["cfg"].location))
     live = LivePages(cfg, config_path, load_settings, lambda text: check_config(text, load_settings, served),
                      make_page, photo_pages, lambda: [p.id for p in photo_store.the_set()], server=server,
                      on_change=lambda settings: running.update(cfg=settings))
@@ -433,7 +442,7 @@ def main():
         settings = running["cfg"]
         theme = settings.page_themes[name]
         page = page_class(theme, name)(**geometry, picture="photos", words=THEMES[theme].words,
-                                       **sizes(settings, name))
+                                       place=place_name(settings.location), **sizes(settings, name))
         if sample:
             data = _create_weather_service("mock", location=settings.location,
                                            num_hours=settings.num_hourly_forecasts or 6,

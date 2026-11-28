@@ -16,6 +16,7 @@ from weather.openmeteo import openmeteo
 from weather.openweathermap import openweathermap
 from weather.accuweather.accuweather import AccuweatherService
 from weather.openweathermap.openweathermap import OpenWeatherMapService
+from weather.mock import mock
 from weather.mock.mock import MockWeatherService
 from weather.meteireann.meteireann import MetEireannService
 from weather.openmeteo.openmeteo import OpenMeteoService
@@ -594,3 +595,36 @@ def test_a_deferred_provider_offers_what_a_provider_offers():
 def test_accuweather_sends_its_key_over_https_only(accuweather_endpoints):
     AccuweatherService(apikey="key", location="Cork")
     assert accuweather_endpoints.calls[0].request.url.startswith("https://")
+
+
+# ── Day or night now ─────────────────────────────────────────────────
+
+def test_accuweather_says_day_by_default_when_the_feed_leaves_it_out(accuweather_endpoints):
+    svc = AccuweatherService(apikey="fake-key", location="Cork", num_hours=6, metric=True)
+    assert svc.get_current_conditions()["is_day"] is True
+
+
+def test_openweathermap_reads_day_from_the_icon_code(openweathermap_endpoints):
+    svc = OpenWeatherMapService(apikey="fake-key", location="Cork", num_hours=6, metric=True)
+    assert svc.get_current_conditions()["is_day"] is True          # the fixture's icon is 03d
+
+
+def test_openmeteo_passes_on_is_day(openmeteo_endpoints):
+    svc = OpenMeteoService(location="Dublin", num_hours=6, metric=True)
+    assert svc.get_current_conditions()["is_day"] is True          # the fixture's current is_day is 1
+
+
+def test_meteirann_says_day_or_night_from_the_sun_now_even_when_cached(meteirann_endpoints):
+    svc = MetEireannService(location="Dublin", num_hours=6, metric=True)
+    with freeze_time(datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)):
+        assert svc.get_current_conditions()["is_day"] is True
+    with freeze_time(datetime(2026, 12, 21, 17, 30, tzinfo=timezone.utc)):
+        assert svc.get_current_conditions()["is_day"] is False
+
+
+@pytest.mark.parametrize("now, day", [("2026-11-13 09:00", True), ("2026-11-13 23:00", False)])
+def test_mock_says_day_from_6_to_20(now, day):
+    with freeze_time(now):
+        cc = MockWeatherService(location="Cork", num_hours=6, metric=True).get_current_conditions()
+    assert cc["is_day"] is day
+    assert cc["icon"] in (mock._DAY_ICONS if day else mock._NIGHT_ICONS)

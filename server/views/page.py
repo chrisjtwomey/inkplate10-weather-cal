@@ -21,11 +21,13 @@ PICTURES = ("map", "photos")
 
 class Page(_Page):
     def __init__(self, name, *geometry, picture="map", words: Words = CLASSIC,
-                 picture_height: float | None = None, default_picture_height: float | None = None, **kwargs):
+                 picture_height: float | None = None, default_picture_height: float | None = None,
+                 place: str | None = None, **kwargs):
         # kwargs lets a caller pass renderer= / quantiser= through unchanged.
         super().__init__(name, *geometry, html_dir=HTML_DIR, png_dir=PNG_DIR, **kwargs)
         self.picture = picture
         self.words = words
+        self.place = place
         self.picture_height, self.default_picture_height = picture_height, default_picture_height
         if picture == "photos":
             self.requires = (*type(self).requires, "photo_urls")

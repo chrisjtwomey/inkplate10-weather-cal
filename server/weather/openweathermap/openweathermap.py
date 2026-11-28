@@ -73,6 +73,7 @@ class OpenWeatherMapService(WeatherService):
             "humidity": data["main"]["humidity"],
             "uv_index": None,  # requires separate /onecall endpoint
             "weather_text": data["weather"][0].get("description", "").capitalize(),
+            "is_day": not data["weather"][0]["icon"].endswith("n"),   # icon codes end in d or n
         }
 
     def get_hourly_forecast(self):

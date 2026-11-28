@@ -53,6 +53,12 @@ class Words:
     def percent(self, value) -> str:
         return self.patterns["percent"].format(value=value)
 
+    def day_range(self, low, high) -> str:
+        """Such as "4–11° today", or "7° today" when the low and high are the same."""
+        if low == high:
+            return self.patterns["day_one"].format(value=high)
+        return self.patterns["day_range"].format(low=low, high=high)
+
     def rain(self, value) -> str:
         """Such as "36% rain"."""
         return self.patterns["rain"].format(value=value)
@@ -78,4 +84,9 @@ CLASSIC = Words(
         "title_today": "Day Forecast", "title_detailed": "Detailed",
         "title_hourly": "Hourly", "title_daily": "Daily Forecast",
     },
+)
+
+SKYLINE = Words(
+    patterns={**CLASSIC.patterns, "day_range": "{low}–{high}° today", "day_one": "{value}° today"},
+    terms={**CLASSIC.terms, "title_current": "Now"},
 )

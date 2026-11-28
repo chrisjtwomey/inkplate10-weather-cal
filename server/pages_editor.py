@@ -137,7 +137,8 @@ def editor_blueprint(ed: Editor) -> Blueprint:
     def editor():
         numbers = {
             "pageTypes": list(ed.page_types),
-            "themes": {n: {"label": t.label, "pages": list(t.pages)} for n, t in ed.themes.items()},
+            "themes": {n: {"label": t.label, "pages": list(t.pages), "pictures": list(t.areas)}
+                       for n, t in ed.themes.items()},
             "maps": list(ed.map_kinds),
             "minZoom": AREA_MIN_ZOOM, "maxZoom": MAX_ZOOM, "squareMinZoom": MIN_ZOOM,
             "sizes": picture_sizes(ed.themes, ed.inner), "innerHeight": ed.inner[1],

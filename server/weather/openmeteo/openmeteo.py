@@ -146,6 +146,7 @@ class OpenMeteoService(WeatherService):
             "humidity": round(current["relative_humidity_2m"]),
             "uv_index": None,
             "weather_text": None,
+            "is_day": bool(current["is_day"]),
         }
         self.cache.set("current_conditions", result)
         return result
