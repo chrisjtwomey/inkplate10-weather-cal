@@ -14,6 +14,25 @@ REQUEST_TIMEOUT_S = 20
 # inside the default server.regen_lead_seconds.
 RETRY_WAITS_S = (5, 20)
 DATASET_NAMES = ("current_conditions", "daily_summary", "hourly_forecasts", "daily_forecasts")
+SKIES = ("clear", "light", "partly", "cloudy", "rain", "snow", "thunder", "fog")
+
+
+def sky_of(icon, light=False):
+    """The kind of sky an icon path shows, one of SKIES. ``light`` marks the
+    provider's light-cloud code, which shares an icon with clear or partly
+    cloudy skies."""
+    name = os.path.basename(icon or "").removesuffix(".png")
+    if "thunder" in name:
+        return "thunder"
+    if "snowy" in name or name == "icy":
+        return "snow"
+    if "showers" in name or name.startswith("rainy"):
+        return "rain"
+    if name == "foggy":
+        return "fog"
+    if name in ("clear", "partly-clear", "partly-clear-windy"):
+        return "light" if light else ("clear" if name == "clear" else "partly")
+    return "cloudy"
 
 
 class WeatherFetchError(Exception):

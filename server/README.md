@@ -173,7 +173,13 @@ lays it out.
   can follow each drag at once.
 
 The **Skyline (Cork)** theme draws the current page as its words over a picture
-of Cork's skyline, by night or by day as the weather provider says. The picture
+of Cork's skyline, by night or by day as the weather provider says, under the
+sky the provider reports: clear, light cloud, partly cloudy, cloudy, rain, snow,
+thunder or fog. Most skies come in several compositions, in
+`views/html/skyline/sky/{day|night}-{sky}-{n}.png`, and the page picks one at
+random at each render, so the same weather looks different from one wake to the
+next. When the provider sends no weather text, the page shows the theme's words
+for the sky, such as "Partly cloudy". The picture
 sits at the bottom of the page's inner area, so a shorter `image.innerHeight`
 crops sky, not the river or the words. Its fonts, Bodoni Moda and Cinzel, ship
 beside it in `views/html/skyline/` under the SIL Open Font License.

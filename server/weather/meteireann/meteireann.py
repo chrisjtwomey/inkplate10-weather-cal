@@ -8,7 +8,7 @@ from astral import Observer
 from astral import sun
 
 from epd_server.cache import DiskCache
-from ..service import WeatherService
+from ..service import WeatherService, sky_of
 from ..registry import register
 
 _NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
@@ -284,15 +284,15 @@ class MetEireannService(WeatherService):
         wind_ms = entry["wind_ms"] or 0.0
         humidity = entry["humidity"] or 0.0
 
+        symbol = self._dominant_symbol(  # best effort — no per-instant symbol
+            self._parse_entries()[1],
+            dt_key,
+            dt_key.replace(hour=dt_key.hour + 1) if dt_key.hour < 23 else dt_key,
+        )
+        icon = self._icon_for(symbol, dt_key)
         result = {
-            "icon": self._icon_for(  # best effort — no per-instant symbol
-                self._dominant_symbol(
-                    self._parse_entries()[1],
-                    dt_key,
-                    dt_key.replace(hour=dt_key.hour + 1) if dt_key.hour < 23 else dt_key,
-                ),
-                dt_key,
-            ),
+            "icon": icon,
+            "sky": sky_of(icon, light=symbol == "LightCloud"),
             "temperature": {
                 "unit": self._temp_unit,
                 "value": self._temp(temp_c),

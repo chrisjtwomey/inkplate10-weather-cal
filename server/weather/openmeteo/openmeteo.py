@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 from epd_server.cache import DiskCache
-from ..service import WeatherService
+from ..service import WeatherService, sky_of
 from ..registry import register
 
 _GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
@@ -148,6 +148,7 @@ class OpenMeteoService(WeatherService):
             "weather_text": None,
             "is_day": bool(current["is_day"]),
         }
+        result["sky"] = sky_of(result["icon"], light=current["weather_code"] == 1)   # 1: mainly clear
         self.cache.set("current_conditions", result)
         return result
 

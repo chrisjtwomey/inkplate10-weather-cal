@@ -4,6 +4,7 @@ import json
 import re
 import traceback
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 import requests
@@ -21,8 +22,8 @@ from weather.mock.mock import MockWeatherService
 from weather.meteireann.meteireann import MetEireannService
 from weather.openmeteo.openmeteo import OpenMeteoService
 from weather.registry import registered_services, _REGISTRY
-from weather.service import (DATASET_NAMES, REQUEST_TIMEOUT_S, RETRY_WAITS_S, DeferredWeather, WeatherFetchError,
-                             WeatherService)
+from weather.service import (DATASET_NAMES, REQUEST_TIMEOUT_S, RETRY_WAITS_S, SKIES, DeferredWeather,
+                             WeatherFetchError, WeatherService, sky_of)
 
 
 def _load(fixtures_dir, name):
@@ -628,3 +629,52 @@ def test_mock_says_day_from_6_to_20(now, day):
         cc = MockWeatherService(location="Cork", num_hours=6, metric=True).get_current_conditions()
     assert cc["is_day"] is day
     assert cc["icon"] in (mock._DAY_ICONS if day else mock._NIGHT_ICONS)
+
+
+# ── The kind of sky now ──────────────────────────────────────────────
+
+@pytest.mark.parametrize("icon, light, sky", [
+    ("icon/day/clear.png", False, "clear"), ("icon/night/clear.png", True, "light"),
+    ("icon/day/partly-clear.png", False, "partly"), ("icon/night/partly-clear.png", True, "light"),
+    ("icon/day/partly-clear-windy.png", False, "partly"), ("icon/cloudy.png", False, "cloudy"),
+    ("icon/cloudy-windy.png", False, "cloudy"), ("icon/rainy.png", False, "rain"),
+    ("icon/day/partly-clear-showers.png", False, "rain"), ("icon/cloudy-snowy.png", False, "snow"),
+    ("icon/icy.png", False, "snow"), ("icon/rainy-thunder.png", False, "thunder"),
+    ("icon/foggy.png", False, "fog"), ("", False, "cloudy"), (None, False, "cloudy"),
+])
+def test_sky_of_an_icon(icon, light, sky):
+    assert sky_of(icon, light=light) == sky
+
+
+def test_every_providers_icon_has_a_sky():
+    for path in Path(__file__).parent.parent.glob("weather/*/icon-map.json"):
+        for icon in json.loads(path.read_text()).values():
+            assert sky_of(f"icon/{icon}") in SKIES, (path.parent.name, icon)
+
+
+def _sky_now(svc):
+    cc = svc.get_current_conditions()
+    assert cc["sky"] in SKIES
+    return cc
+
+
+def test_accuweather_gives_the_sky_now(accuweather_endpoints):
+    _sky_now(AccuweatherService(apikey="fake-key", location="Cork", num_hours=6, metric=True))
+
+
+def test_openmeteo_gives_the_sky_now(openmeteo_endpoints):
+    _sky_now(OpenMeteoService(location="Dublin", num_hours=6, metric=True))
+
+
+def test_meteireann_gives_the_sky_now(meteirann_endpoints):
+    _sky_now(MetEireannService(location="Dublin", num_hours=6, metric=True))
+
+
+def test_mock_gives_the_sky_of_its_icon():
+    cc = _sky_now(MockWeatherService(location="Cork", num_hours=6, metric=True))
+    assert cc["sky"] == sky_of(cc["icon"])
+
+
+def test_openweathermap_scattered_clouds_is_partly_cloudy(openweathermap_endpoints):
+    svc = OpenWeatherMapService(apikey="fake-key", location="Cork", num_hours=6, metric=True)
+    assert svc.get_current_conditions()["sky"] == "partly"                 # the fixture's icon is 03d: scattered

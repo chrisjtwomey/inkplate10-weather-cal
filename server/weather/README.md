@@ -34,7 +34,7 @@ raises `TypeError` when the server creates it, not later at a render.
 
 | Method | Returns |
 |---|---|
-| `get_current_conditions()` | The temperature, wind, humidity, UV index and weather text now. |
+| `get_current_conditions()` | The temperature, wind, humidity, UV index, weather text, day or night, and kind of sky now. |
 | `get_daily_summary()` | Today's high and low, chance of rain, pollen, wind and humidity. |
 | `get_hourly_forecast()` | One entry an hour, for `num_hours` hours. |
 | `get_5day_forecast()` | One entry a day, for 5 days. |
@@ -42,6 +42,7 @@ raises `TypeError` when the server creates it, not later at a render.
 - `datasets()` gives these four to the pages by name: `current_conditions`, `daily_summary`, `hourly_forecasts` and `daily_forecasts`. A page fetches only what its `Page.requires` names.
 - `_get(url, ...)` makes a request with a 20 s timeout. After no answer or a status of 500 or above it tries twice more, 5 s and then 20 s later, because a failed fetch leaves the old page up until the next wake. It raises `WeatherFetchError` when the last try fails, or at once for a status from 400 to 499. Use it for every request: its error holds no URL, so an API key in the URL stays out of the log.
 - `get_icon(icon_key)` turns the provider's icon code into a local icon, through the provider's `icon-map.json`.
+- `sky_of(icon, light=False)` in `service.py` turns a local icon into the kind of sky it shows, one of `SKIES`. The icons have no light-cloud picture, so a provider passes `light=True` for its own light-cloud code.
 - `invalidate_forecast_cache()` does nothing by default. A provider that caches overrides it. The server calls it before each scheduled render, so each wake gets fresh weather.
 - `needs_apikey` is `True` by default. A provider whose API needs no key sets it to `False`, and the server then starts without `weather.apikey`.
 
@@ -108,9 +109,10 @@ only the arguments its constructor declares.
 [mock/mock.py](mock/mock.py) returns all of these keys, and
 [accuweather/accuweather.py](accuweather/accuweather.py) is a full provider.
 
-- A provider can leave out the keys no page reads: `feels_like`, `wind`, `humidity` and `uv_index` in the current conditions, `feels_like`, `wind`, `humidity` and `pollen` in the daily summary, `humidity` in an hourly entry, and `pollen`, `hours_of_rain` and `night_phrase` in a 5-day entry.
+- A provider can leave out the keys no page reads: `feels_like`, `wind`, `humidity`, `uv_index` and `sky` in the current conditions, `feels_like`, `wind`, `humidity` and `pollen` in the daily summary, `humidity` in an hourly entry, and `pollen`, `hours_of_rain` and `night_phrase` in a 5-day entry.
 - `value`, `min` and `max` are the real temperature. Only `feels_like` holds the temperature it feels like.
 - `is_day` in the current conditions says whether the sun is up where the weather is, now. A page takes its day or night look from it, so give it for every condition, not only clear skies.
+- `sky` in the current conditions is the kind of sky now: `clear`, `light`, `partly`, `cloudy`, `rain`, `snow`, `thunder` or `fog`. Set it with `sky_of(icon, light=...)`, where `light` is true for the provider's light-cloud code: AccuWeather 2 and 34, Met Éireann `LightCloud`, Open-Meteo 1, OpenWeatherMap `02`. A page that needs it and finds none takes it from the icon.
 
 **`get_current_conditions()`**
 ```python
@@ -120,8 +122,9 @@ only the arguments its constructor declares.
     "wind": {"unit": "kmh", "value": 12.4, "direction_degrees": 270},  # or "mph"
     "humidity": 64,                        # percent
     "uv_index": 3,                         # or None
-    "weather_text": "Partly sunny",
+    "weather_text": "Partly sunny",        # or None: a page may show its own words for the sky
     "is_day": True,                        # the sun is up where the weather is
+    "sky": "partly",                       # one of SKIES, from sky_of(icon)
 }
 ```
 

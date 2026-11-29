@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from utils import even_select
 from epd_server.cache import DiskCache
-from ..service import WeatherFetchError, WeatherService
+from ..service import WeatherFetchError, WeatherService, sky_of
 from ..registry import register
 
 log = logging.getLogger(__name__)
@@ -245,6 +245,7 @@ class AccuweatherService(WeatherService):
             "weather_text": data.get("WeatherText"),
             "is_day": bool(data.get("IsDayTime", True)),
         }
+        conditions["sky"] = sky_of(conditions["icon"], light=data["WeatherIcon"] in (2, 34))   # mostly sunny, mostly clear
 
         self.cache.set("current_conditions", conditions)
         return conditions

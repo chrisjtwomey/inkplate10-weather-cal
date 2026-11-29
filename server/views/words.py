@@ -63,6 +63,10 @@ class Words:
         """Such as "36% rain"."""
         return self.patterns["rain"].format(value=value)
 
+    def sky(self, sky: str, time_of_day: str) -> str:
+        """The words for a kind of sky, such as "Partly cloudy", by day or night where they differ."""
+        return self.terms.get(f"sky_{sky}_{time_of_day}") or self.terms[f"sky_{sky}"]
+
     def __getitem__(self, term: str) -> str:
         return self.terms[term]
 
@@ -88,5 +92,9 @@ CLASSIC = Words(
 
 SKYLINE = Words(
     patterns={**CLASSIC.patterns, "day_range": "{low}–{high}° today", "day_one": "{value}° today"},
-    terms={**CLASSIC.terms, "title_current": "Now"},
+    terms={**CLASSIC.terms, "title_current": "Now",
+           "sky_clear_day": "Sunny", "sky_clear_night": "Clear",
+           "sky_light_day": "Mostly sunny", "sky_light_night": "Mostly clear",
+           "sky_partly": "Partly cloudy", "sky_cloudy": "Cloudy", "sky_rain": "Rain",
+           "sky_snow": "Snow", "sky_thunder": "Thunder", "sky_fog": "Fog"},
 )

@@ -1,6 +1,6 @@
 from collections import defaultdict
 from datetime import datetime, time as dt_time
-from ..service import WeatherService
+from ..service import WeatherService, sky_of
 from ..registry import register
 
 
@@ -58,8 +58,10 @@ class OpenWeatherMapService(WeatherService):
             temp_unit = "\N{DEGREE SIGN}F"
             speed_unit = "mph"
 
+        icon = self.get_icon(data["weather"][0]["icon"])
         return {
-            "icon": self.get_icon(data["weather"][0]["icon"]),
+            "icon": icon,
+            "sky": sky_of(icon, light=data["weather"][0]["icon"].startswith("02")),   # 02: few clouds
             "temperature": {
                 "unit": temp_unit,
                 "value": round(data["main"]["temp"]),

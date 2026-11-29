@@ -11,8 +11,6 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
   background-repeat: no-repeat;
   background-position: center bottom;
 }
-body.night .scene { background-image: url("night.png"); }
-body.day .scene { background-image: url("day.png"); }
 
 #temp { position: absolute; left: 52px; top: 30px; margin: 0;
         font-family: "Bodoni Moda", serif; font-size: 250px; font-weight: 400; line-height: 1; }

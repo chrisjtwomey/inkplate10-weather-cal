@@ -1,6 +1,6 @@
 import random
 import datetime as dt
-from ..service import WeatherService
+from ..service import WeatherService, sky_of
 from ..registry import register
 
 
@@ -183,8 +183,10 @@ class MockWeatherService(WeatherService):
             "Cloudy", "Mostly sunny", "Showers",
         ]
         is_day = 6 <= dt.datetime.now().hour < 20
+        icon = rng.choice(_DAY_ICONS if is_day else _NIGHT_ICONS)
         return {
-            "icon": rng.choice(_DAY_ICONS if is_day else _NIGHT_ICONS),
+            "icon": icon,
+            "sky": sky_of(icon),
             "temperature": {
                 "unit": temp_unit,
                 "value": rng.randint(temp_range[0], temp_range[1]),
