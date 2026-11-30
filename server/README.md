@@ -36,7 +36,7 @@ cp config.example.yaml config.yaml
 | `google.staticmaps_mapid` | – (required for `google`) | The map ID, for the map's style. |
 | `geoapify.apikey` | – (required for `geoapify`) | The Geoapify API key, for the map. |
 | `location` | – (required) | The place to show, such as `Dublin` or `Cork,IE`. Pages name it by the part before any comma: `Cork,IE` shows Cork. |
-| `pages.today.theme`, `.current.theme`, `.hourly.theme`, `.daily.theme`, `.tomorrow.theme` | `classic` | The page's layout and its words: `classic` on any page, or `skyline` on the current page only. Skyline has no picture, so the photos, map and picture size below do not apply to it. Set in the [Pages](#pages) editor. |
+| `pages.today.theme`, `.current.theme`, `.hourly.theme`, `.daily.theme`, `.tomorrow.theme` | `classic` | The page's layout and its words: `classic` or `skyline`, on any page. Skyline has no picture, so the photos, map and picture size below do not apply to it. Set in the [Pages](#pages) editor. |
 | `pages.<page>.photos` | – | The page's own photos, by id, one each day in this order. Without it, the page shows its map. Set in the [Pages](#pages) editor. |
 | `pages.<page>.map` | `classic` | The kind of map the page shows when it has no photos. `classic` is the only kind for now. |
 | `themes.<theme>.<page>.picture_size` | the theme's own | How tall the page's picture is in that theme, as a percent of `image.innerHeight`. Set in the [Pages](#pages) editor; **Default size** there takes the key out. Each theme keeps its own size for each page, and holds it inside the range the theme allows. Classic's today, current and tomorrow pages take from 34% to 67% on a bare panel (42% by default): the picture stops where the page's footer starts, and the faint weather icon draws over its lower part. A taller picture moves the text down by 0.4 of the change and makes the fade longer by the rest, so the text keeps its contrast; a soft white glow fades in behind the text as the picture grows past its default, full at 30% taller, and the text may run into the footer. Classic's hourly and daily pages keep a fixed size. |
@@ -172,22 +172,44 @@ lays it out.
   four greys. The editor's own view draws the pencil effect in the browser, so it
   can follow each drag at once.
 
-The **Skyline (Cork)** theme draws the current page as its words over a picture
-of Cork's skyline, by night or by day as the weather provider says, under the
-sky the provider reports: clear, light cloud, partly cloudy, cloudy, rain, snow,
-thunder or fog. Most skies come in several compositions, in
-`views/html/skyline/sky/{day|night}-{sky}-{n}.png`, and the page picks one at
-random at each render, so the same weather looks different from one wake to the
-next. When the provider sends no weather text, the page shows the theme's words
-for the sky, such as "Partly cloudy". The pictures are 1100 pixels tall and
-sit at the bottom of the page's inner area, so a shorter `image.innerHeight`
-crops sky, not the river or the words. Each picture has a copy with no stars,
-rain or snow, in `sky/clean/`. The page lays it under the words, so nothing
-touches a letter, whatever the temperature or the words. A minus sign takes
-the font's small-text form, because at large sizes Bodoni Moda draws it as a
-hairline that the panel loses. The day's range reads "-5° to 2° today", so a
-minus sign never sits beside a dash. The theme's fonts, Bodoni Moda and Cinzel, ship
-beside it in `views/html/skyline/` under the SIL Open Font License.
+The **Skyline (Cork)** theme draws every page as large words over a picture of
+Cork's skyline, under the sky the weather provider reports: clear, light cloud,
+partly cloudy, cloudy, rain, snow, thunder or fog. The current page shows the
+temperature now, by night or by day as the provider says. The other pages show a
+day's high over that day's sky by day, because a forecast covers the day: today's
+on Today, Hourly and Daily, tomorrow's on Tomorrow. Most skies come in several
+compositions, in `views/html/skyline/sky/{day|night}-{sky}-{n}.png`, and the page
+picks one at random at each render, so the same weather looks different from one
+wake to the next. When the provider sends no weather text, the page shows the
+theme's words for the sky, such as "Partly cloudy". The words are white at night
+and over a grey day sky. They are black only over the clear and light-cloud skies
+by day, which are light enough for them.
+
+The pictures are 1100 pixels tall and sit at the bottom of the page's inner
+area, so a shorter `image.innerHeight` crops sky, not the river or the words.
+Every page raises the picture 50 pixels over a band, 310 pixels tall on every
+page, white by day and black by night, so the words sit at the same place on it
+on every page. A higher raise brings the clouds into the words. Each picture has
+a copy with no stars, rain or snow, in `sky/clean/`. The page lays it under the
+words, so nothing touches a letter, whatever the temperature or the words. A
+minus sign takes the font's small-text form, because at large sizes Bodoni Moda
+draws it as a hairline that the panel loses.
+
+The band holds a row of columns and the place line. Today and Tomorrow show the
+day's low, chance of rain and wind; Current shows today's low, high and chance
+of rain; Hourly shows up to six hours, evenly spaced, each with its temperature
+and chance of rain; Daily shows up to six days, each with its high, its low in
+small type beside it, and its chance of rain. Every chance of rain has a
+raindrop before it, and its column takes one of five shades, so the wet hours
+and days show from across the room: white to 20%, then a light dither, light
+grey, dark grey, and black above 80%. At night, on the black band, the scale
+runs the other way, from black to white, so the wetter column still stands out
+more. The dithers mix two of the panel's four greys, to give a step between
+them. Tomorrow is not drawn when the forecast has no entry for tomorrow, nor
+Hourly or Daily with no forecasts.
+
+The theme's fonts, Bodoni Moda and Cinzel, ship beside it in
+`views/html/skyline/` under the SIL Open Font License.
 
 Each change to the theme, the map or the list is saved and the page redrawn at
 once, with no restart.

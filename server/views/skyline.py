@@ -1,28 +1,36 @@
-"""The Skyline theme: the weather now over a Cork skyline, by day or by night.
+"""The Skyline theme: the weather over a Cork skyline, by day or by night.
 
 The backgrounds come from city-silhouette-creator's kit cork/v1, built with its
 tools/build_landscape_background.py: one picture of each sky by day and by night,
 in one or more compositions, at html/skyline/sky/{day|night}-{sky}-{n}.png, with a
 copy without stars, streaks, rain or snow at sky/clean/. Each is PICTURE_HEIGHT
-tall and anchored to the bottom of the inner area, so a shorter inner area crops
-sky, not the river or the text. The top text keeps its place on the picture.
+tall and sits on the bottom of the inner area, so a shorter inner area crops sky,
+not the river or the text. Every page raises the picture by RAISED, so the river
+shows above the band at the bottom, and puts its top text at the same place on it.
 """
 import datetime as dt
 import random
 import re
+from collections import namedtuple
 from xml.sax.saxutils import escape
 
 from airium import Airium
+from epd_server.page import SkipPage
 
 from .page import Page
+from .tomorrow import TomorrowPage
 from weather.service import sky_of
 
 # How many compositions each sky has. The page picks one at random at each render.
 SKY_PICTURES = {"clear": 1, "light": 1, "partly": 5, "cloudy": 3, "rain": 3, "snow": 3, "thunder": 4, "fog": 3}
 
 
-PICTURE_HEIGHT = 1100      # the pictures' height; each sits on the inner area's bottom
+PICTURE_HEIGHT = 1100      # the pictures' height
 TEXT_MARGIN = 6            # how far round each letter the picture's stars, streaks, rain and snow are cleared
+RAISED = 50                # how far the pages raise the picture above the band; more brings clouds into the text
+COLUMNS = 6                # the most columns a band shows
+WHITE_DAY_SKIES = ("clear", "light")    # the day skies light enough for black text; the rest take white
+RAIN_STEPS = 5             # the shades of a column by its chance of rain: 0-20%, 21-40%, ... 81-100%
 
 
 def sky_picture(sky, time_of_day, pick=random.randint):
@@ -45,10 +53,26 @@ def thick_minus(text, tag="tspan"):
     return MINUS.sub(f"""<{tag} style="font-variation-settings: 'opsz' 6">-</{tag}>""", escape(text))
 
 
-def text_over_sky(lines, picture, height):
+def rain_step(percent):
+    """The shade, 0 to RAIN_STEPS - 1, of a column with this chance of rain."""
+    return min(max(round(percent or 0) - 1, 0) // (100 // RAIN_STEPS), RAIN_STEPS - 1)
+
+
+RAIN_DROP = ('<svg class="drop" viewBox="0 0 36 47" aria-hidden="true">'
+             '<mask id="drop-shine"><rect width="36" height="47" fill="#fff"/>'
+             '<path d="M10 31 A8 8 0 0 0 18 39" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask>'
+             '<path d="M18 2 C18 2 3 21 3 31 A15 15 0 0 0 33 31 C33 21 18 2 18 2 Z" mask="url(#drop-shine)"/></svg>')
+
+Column = namedtuple("Column", "heading value detail aside rain", defaults=("", "", None))
+Column.__doc__ = """One column of the band. aside: small text after the value; rain: a chance of rain that shades
+the column and puts a raindrop before the percentage, which is the detail or, with no detail, the value."""
+
+
+def text_over_sky(lines, picture, bottom):
     """The page's top text as SVG: under each line, the picture's clean copy cut to the letters'
     shapes plus TEXT_MARGIN, so no star or raindrop touches a letter whatever the text's size.
-    lines: (id, text, x, baseline, font size), the baseline measured from the inner area's top."""
+    lines: (id, text, x, baseline, font size); the baseline and the picture's bottom are measured
+    from the inner area's top."""
     def texts(attributes):
         return "".join(f'<text {attributes.format(id=id_)} x="{x}" y="{baseline}" font-size="{size}">{thick_minus(text)}</text>'
                        for id_, text, x, baseline, size in lines)
@@ -56,50 +80,160 @@ def text_over_sky(lines, picture, height):
     return (f'<svg class="sky-text" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">'
             f'<defs><mask id="clear-round-text" maskUnits="userSpaceOnUse">'
             f'{texts(outline)}</mask></defs>'
-            f'<image href="{clean_copy(picture)}" x="0" y="{height - PICTURE_HEIGHT}" width="825" height="{PICTURE_HEIGHT}" '
+            f'<image href="{clean_copy(picture)}" x="0" y="{bottom - PICTURE_HEIGHT}" width="825" height="{PICTURE_HEIGHT}" '
             f'mask="url(#clear-round-text)"/>'
             f'<g class="words">{texts('id="{id}"')}</g></svg>')
 
 
-class SkylineCurrentPage(Page):
+def nearest_hour():
+    """Now, rounded to the nearest hour."""
+    return (dt.datetime.now() + dt.timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
+
+
+def every_nth(entries, most):
+    """At most ``most`` entries, evenly spaced from the first."""
+    return entries[::-(-len(entries) // most)]
+
+
+class SkylinePage(Page):
+    """A Skyline page: the large top text and a line of words over the raised sky picture, then the band
+    with a row of columns and the place line."""
+
+    def _draw(self, title, sky, time_of_day, big, word, columns, when):
+        picture = sky_picture(sky, time_of_day)
+        height = self.image_inner_height
+        self.log.info("Rendering %s page (skyline, %s, %s)", self.name, sky, time_of_day)
+        self.airium = a = Airium()
+        a("<!DOCTYPE html>")
+        with a.html(lang="en"):
+            with a.head():
+                a.meta(charset="utf-8")
+                a.title(_t=title)
+                a.link(rel="stylesheet", href="styles.css")
+                a.link(rel="stylesheet", href="skyline/skyline.css")
+            grey = time_of_day == "day" and sky not in WHITE_DAY_SKIES
+            with a.body(klass=f"{time_of_day} grey-sky" if grey else time_of_day, style=self.layout_css_variables()):
+                with a.div(klass="inner-canvas-outer"):
+                    with a.div(klass="inner-canvas"):
+                        with a.div(klass="inner-canvas-content scene",
+                                   style=f"background-image: url('{picture}'); "
+                                         f"background-position: center bottom {RAISED}px"):
+                            a(text_over_sky((("temp", big, 52, height - 855, 250), ("cond", word, 60, height - 757, 62)),
+                                            picture, height - RAISED))
+                            a.div(klass="band")
+                            with a.div(id="foot"):
+                                self._columns(a, columns)
+                                with a.p(id="where"):
+                                    if self.place:
+                                        a.span(_t=self.place)
+                                    a.span(_t=when)
+
+    def _draw_day(self, title, day, columns, when):
+        """Writes a page whose top text is a day's high and sky, over that sky by day."""
+        sky = day.get("sky") or sky_of(day.get("icon"))
+        self._draw(title, sky, "day", f"{day['temperature']['max']}°", self.words.sky(sky, "day"), columns, when)
+
+    def _columns(self, a, columns):
+        with a.div(klass="columns"):
+            for column in columns:
+                shade = {} if column.rain is None else {"klass": f"rain rain-{rain_step(column.rain)}"}
+                with a.div(**shade):
+                    a.p(klass="heading", _t=column.heading)
+                    drop = RAIN_DROP if column.rain is not None else ""
+                    aside = f'<span class="aside">{thick_minus(column.aside, "span")}</span>' if column.aside else ""
+                    a.p(klass="value", _t=("" if column.detail else drop) + thick_minus(column.value, "span") + aside)
+                    a.p(klass="detail", _t=(drop if column.detail else "") + thick_minus(column.detail, "span"))
+
+    def _rain(self, chance):
+        return Column(self.words["rain"], self.words.percent(chance), rain=chance)
+
+
+class SkylineCurrentPage(SkylinePage):
     requires = ("map_url", "current_conditions", "daily_summary")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("current", *geometry, **kwargs)
 
     def template(self, **kwargs):
-        now = dt.datetime.now()
         cc = kwargs["current_conditions"]
         summary = kwargs.get("daily_summary") or {}
         time_of_day = "day" if cc.get("is_day", True) else "night"
         sky = cc.get("sky") or sky_of(cc.get("icon"))
-        picture = sky_picture(sky, time_of_day)
-        hour = (now + dt.timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
         low, high = summary.get("temperature", {}).get("min"), summary.get("temperature", {}).get("max")
+        columns = [Column(self.words["low"], f"{low}°"), Column(self.words["high"], f"{high}°")] \
+            if low is not None and high is not None else []
+        columns.append(self._rain(summary.get("rain_probability", 0)))
+        self._draw(self.words["title_current"], sky, time_of_day, f"{cc['temperature']['value']}°",
+                   cc.get("weather_text") or self.words.sky(sky, time_of_day), columns,
+                   self.words.hour_and_day(nearest_hour()))
 
-        self.log.info("Rendering %s page (skyline, %s, %s) for %s", self.name, sky, time_of_day, now.date())
-        self.airium = a = Airium()
-        a("<!DOCTYPE html>")
-        with a.html(lang="en"):
-            with a.head():
-                a.meta(charset="utf-8")
-                a.title(_t=self.words["title_current"])
-                a.link(rel="stylesheet", href="styles.css")
-                a.link(rel="stylesheet", href="skyline/skyline.css")
-            with a.body(klass=time_of_day, style=self.layout_css_variables()):
-                with a.div(klass="inner-canvas-outer"):
-                    with a.div(klass="inner-canvas"):
-                        with a.div(klass="inner-canvas-content scene",
-                                   style=f"background-image: url('{picture}')"):
-                            height = self.image_inner_height
-                            a(text_over_sky((("temp", f"{cc['temperature']['value']}°", 52, height - 855, 250),
-                                             ("cond", cc.get("weather_text") or self.words.sky(sky, time_of_day), 60,
-                                              height - 757, 62)), picture, height))
-                            with a.div(id="foot"):
-                                parts = [self.words.day_range(low, high)] if low is not None and high is not None else []
-                                parts.append(self.words.rain(summary.get("rain_probability", 0)))
-                                a.p(id="today", _t=thick_minus(" · ".join(parts), "span"))
-                                with a.p(id="where"):
-                                    if self.place:
-                                        a.span(_t=self.place)
-                                    a.span(_t=self.words.hour_and_day(hour))
+
+class SkylineDayPage(SkylinePage):
+    """A day's forecast: its high large, its sky in words, and its low, rain and wind in the band."""
+
+    def _forecast(self, title, day, when):
+        wind = day.get("wind")
+        columns = [Column(self.words["low"], f"{day['temperature']['min']}°"), self._rain(day.get("rain_probability", 0))]
+        if wind:
+            columns.append(Column(self.words["wind"], str(round(wind["value"])), self.words[wind["unit"]]))
+        self._draw_day(title, day, columns, when)
+
+
+class SkylineTodayPage(SkylineDayPage):
+    requires = ("map_url", "daily_summary")
+
+    def __init__(self, *geometry, **kwargs):
+        super().__init__("today", *geometry, **kwargs)
+
+    def template(self, **kwargs):
+        self._forecast(self.words["title_today"], kwargs["daily_summary"], self.words.date_long(dt.date.today()))
+
+
+class SkylineTomorrowPage(SkylineDayPage):
+    requires = ("map_url", "daily_forecasts")
+
+    def __init__(self, *geometry, **kwargs):
+        super().__init__("tomorrow", *geometry, **kwargs)
+
+    def template(self, **kwargs):
+        day = TomorrowPage.pick_tomorrow(kwargs["daily_forecasts"])
+        if day is None:
+            raise SkipPage("no forecast entry for tomorrow in daily_forecasts")
+        self._forecast(self.words["title_tomorrow"], day, self.words.tomorrow(day["dt"]))
+
+
+class SkylineHourlyPage(SkylinePage):
+    """Today's high and sky at the top; in the band, up to COLUMNS hours with their temperature and chance of rain."""
+    requires = ("map_url", "daily_summary", "hourly_forecasts")
+
+    def __init__(self, *geometry, **kwargs):
+        super().__init__("hourly", *geometry, **kwargs)
+
+    def template(self, **kwargs):
+        hours = kwargs["hourly_forecasts"]
+        if not hours:
+            raise SkipPage("no hourly forecasts")
+        columns = [Column(self.words.hour(h["dt"]), f"{h['temperature']['value']}°",
+                          self.words.percent(h["rain_probability"]), rain=h["rain_probability"])
+                   for h in every_nth(hours, COLUMNS)]
+        self._draw_day(self.words["title_hourly"], kwargs["daily_summary"], columns,
+                       self.words.hour_and_day(nearest_hour()))
+
+
+class SkylineDailyPage(SkylinePage):
+    """Today's high and sky at the top; in the band, up to COLUMNS days with their high, low and chance of rain."""
+    requires = ("map_url", "daily_summary", "daily_forecasts")
+
+    def __init__(self, *geometry, **kwargs):
+        super().__init__("daily", *geometry, **kwargs)
+
+    def template(self, **kwargs):
+        days = kwargs["daily_forecasts"]
+        if not days:
+            raise SkipPage("no daily forecasts")
+        columns = [Column(self.words.weekday_short(d["dt"]), f"{d['temperature']['max']}°",
+                          self.words.percent(d.get("rain_probability", 0)), aside=f"{d['temperature']['min']}°",
+                          rain=d.get("rain_probability", 0))
+                   for d in days[:COLUMNS]]
+        self._draw_day(self.words["title_daily"], kwargs["daily_summary"], columns,
+                       self.words.date_long(dt.date.today()))

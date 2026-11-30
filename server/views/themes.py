@@ -11,7 +11,8 @@ from .daily import DailyPage
 from .hourly import HourlyPage
 from .today import TodayPage
 from .tomorrow import TomorrowPage
-from .skyline import SkylineCurrentPage
+from .skyline import (SkylineCurrentPage, SkylineDailyPage, SkylineHourlyPage, SkylineTodayPage,
+                      SkylineTomorrowPage)
 from .words import CLASSIC, SKYLINE, Words
 
 PAGE_TYPES = ("today", "current", "hourly", "daily", "tomorrow")
@@ -79,7 +80,13 @@ THEMES = {
     }, areas={"today": CLASSIC_PICTURE, "current": CLASSIC_PICTURE, "tomorrow": CLASSIC_PICTURE,
               "hourly": CLASSIC_DETAIL, "daily": CLASSIC_DETAIL}),
     # A Cork skyline by day and by night, from city-silhouette-creator's kit cork/v1.
-    "skyline": Theme("skyline", "Skyline (Cork)", {"current": SkylineCurrentPage}, words=SKYLINE),
+    "skyline": Theme("skyline", "Skyline (Cork)", {
+        "today": SkylineTodayPage,
+        "current": SkylineCurrentPage,
+        "hourly": SkylineHourlyPage,
+        "daily": SkylineDailyPage,
+        "tomorrow": SkylineTomorrowPage,
+    }, words=SKYLINE),
 }
 
 

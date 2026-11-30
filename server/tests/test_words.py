@@ -38,9 +38,8 @@ def test_classic_terms():
     assert (CLASSIC["kmh"], CLASSIC["hours"], CLASSIC["uv_medium"]) == ("kph", "hours", "Med")
 
 
-def test_skyline_day_range():
-    assert (SKYLINE.day_range(4, 11), SKYLINE.day_range(7, 7), SKYLINE.day_range(-3, 2)) == (
-        "4° to 11° today", "7° today", "-3° to 2° today")
+def test_skyline_tomorrow():
+    assert SKYLINE.tomorrow(dt.date(2026, 11, 14)) == "Tomorrow, Saturday 14"
 
 
 def test_no_view_formats_a_date_with_strftime():

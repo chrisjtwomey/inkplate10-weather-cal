@@ -53,15 +53,13 @@ class Words:
     def percent(self, value) -> str:
         return self.patterns["percent"].format(value=value)
 
-    def day_range(self, low, high) -> str:
-        """Such as "4° to 11° today", or "7° today" when the low and high are the same."""
-        if low == high:
-            return self.patterns["day_one"].format(value=high)
-        return self.patterns["day_range"].format(low=low, high=high)
-
     def rain(self, value) -> str:
         """Such as "36% rain"."""
         return self.patterns["rain"].format(value=value)
+
+    def tomorrow(self, when: dt.date) -> str:
+        """Such as "Tomorrow, Saturday 14"."""
+        return self._fill("tomorrow", when)
 
     def sky(self, sky: str, time_of_day: str) -> str:
         """The words for a kind of sky, such as "Partly cloudy", by day or night where they differ."""
@@ -91,8 +89,10 @@ CLASSIC = Words(
 )
 
 SKYLINE = Words(
-    patterns={**CLASSIC.patterns, "day_range": "{low}° to {high}° today", "day_one": "{value}° today"},
-    terms={**CLASSIC.terms, "title_current": "Now",
+    patterns={**CLASSIC.patterns, "date_long": "{weekday} {day} {month}",
+              "tomorrow": "Tomorrow, {weekday} {day}"},
+    terms={**CLASSIC.terms, "title_current": "Now", "title_tomorrow": "Tomorrow",
+           "low": "Low", "high": "High", "rain": "Rain", "wind": "Wind",
            "sky_clear_day": "Sunny", "sky_clear_night": "Clear",
            "sky_light_day": "Mostly sunny", "sky_light_night": "Mostly clear",
            "sky_partly": "Partly cloudy", "sky_cloudy": "Cloudy", "sky_rain": "Rain",

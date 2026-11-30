@@ -1,4 +1,4 @@
-"""The Skyline theme's current page (views/skyline.py): its sky pictures, its words for the sky, and its top text."""
+"""The Skyline theme's pages (views/skyline.py): their sky pictures, words for the sky, top text and band."""
 from pathlib import Path
 
 import pytest
@@ -6,7 +6,10 @@ from bs4 import BeautifulSoup
 from freezegun import freeze_time
 
 import weather.mock.mock  # noqa: F401  (registers "mock")
-from views.skyline import PICTURE_HEIGHT, SKY_PICTURES, SkylineCurrentPage, clean_copy, sky_picture, thick_minus
+from epd_server.page import SkipPage
+from views.skyline import (COLUMNS, PICTURE_HEIGHT, RAISED, SKY_PICTURES, SkylineCurrentPage, SkylineDailyPage,
+                           SkylineHourlyPage, SkylineTodayPage, SkylineTomorrowPage, clean_copy, every_nth, rain_step,
+                           sky_picture, thick_minus)
 from views.words import SKYLINE
 from weather.registry import create
 from weather.service import SKIES
@@ -34,8 +37,7 @@ def test_every_sky_has_words_by_day_and_night():
 def data():
     with freeze_time("2026-11-13 09:00:00"):
         weather = create("mock", location="Cork", num_hours=6, metric=True)
-        return {"current_conditions": weather.get_current_conditions(), "daily_summary": weather.get_daily_summary(),
-                "map_url": "map.png"}
+        return {**{name: fetch() for name, fetch in weather.datasets().items()}, "map_url": "map.png"}
 
 
 def _render(data, inner_height=1100, **conditions):
@@ -76,7 +78,7 @@ def test_the_clean_copy_under_the_text_is_cut_to_the_same_letters(data):
 
 def test_the_text_keeps_its_place_on_the_picture_when_the_inner_area_is_shorter(data):
     page = _render(data, inner_height=1000)
-    assert page.select_one("image")["y"] == str(1000 - PICTURE_HEIGHT)
+    assert page.select_one("image")["y"] == str(1000 - RAISED - PICTURE_HEIGHT)
     assert page.select_one("#temp")["y"] == str(1000 - 855)
 
 
@@ -90,3 +92,79 @@ def test_a_minus_sign_is_drawn_thick_and_a_hyphen_is_not():
 def test_a_temperature_below_zero_keeps_its_minus(data):
     page = _render(data, temperature={"value": -12, "unit": "°C"})
     assert page.select_one("#temp").get_text() == "-12°"
+
+
+@pytest.mark.parametrize("sky, is_day, grey", [("cloudy", True, True), ("thunder", True, True), ("clear", True, False),
+                                               ("light", True, False), ("cloudy", False, False)])
+def test_the_text_is_white_over_a_grey_day_sky(data, sky, is_day, grey):
+    assert ("grey-sky" in _render(data, sky=sky, is_day=is_day).body["class"]) == grey
+
+
+@pytest.mark.parametrize("percent, step", [(None, 0), (0, 0), (20, 0), (21, 1), (40, 1), (41, 2), (60, 2), (61, 3),
+                                           (80, 3), (81, 4), (100, 4)])
+def test_the_chance_of_rain_picks_one_of_five_shades(percent, step):
+    assert rain_step(percent) == step
+
+
+def test_every_nth_keeps_at_most_that_many_evenly_spaced():
+    assert every_nth(list(range(12)), 6) == [0, 2, 4, 6, 8, 10]
+    assert every_nth(list(range(6)), 6) == list(range(6))
+    assert every_nth(list(range(3)), 6) == [0, 1, 2]
+
+
+def _render_page(cls, data):
+    page = cls(825, 1200, 825, 1100, "center", "top", words=SKYLINE, place="Cork")
+    with freeze_time("2026-11-13 09:00:00"):
+        page.template(**{r: data[r] for r in cls.requires})
+    return BeautifulSoup(str(page.airium), "html.parser")
+
+
+def _columns(page):
+    return [(c.select_one(".heading").get_text(), c.select_one(".value").get_text(), c.select_one(".detail").get_text(),
+             c.get("class"), bool(c.select(".drop"))) for c in page.select(".columns > div")]
+
+
+def test_the_hourly_page_shades_each_hour_by_its_chance_of_rain(data):
+    data["hourly_forecasts"] = [{**h, "rain_probability": r, "temperature": {"unit": "°C", "value": t}}
+                                for h, r, t in zip(data["hourly_forecasts"], (10, 30, 50, 70, 90, 100), (7, 9, 11, -1, 10, 8))]
+    columns = _columns(_render_page(SkylineHourlyPage, data))
+    assert [(value, detail, shade, drop) for _, value, detail, shade, drop in columns] == [
+        ("7°", "10%", ["rain", "rain-0"], True), ("9°", "30%", ["rain", "rain-1"], True),
+        ("11°", "50%", ["rain", "rain-2"], True), ("-1°", "70%", ["rain", "rain-3"], True),
+        ("10°", "90%", ["rain", "rain-4"], True), ("8°", "100%", ["rain", "rain-4"], True)]
+
+
+def test_the_hourly_page_shows_at_most_its_columns(data):
+    data["hourly_forecasts"] = data["hourly_forecasts"] * 3
+    assert len(_columns(_render_page(SkylineHourlyPage, data))) == COLUMNS
+
+
+def test_the_daily_page_shows_each_days_high_low_and_rain(data):
+    page = _render_page(SkylineDailyPage, data)
+    day = data["daily_forecasts"][0]
+    heading, value, detail, shade, drop = _columns(page)[0]
+    assert value == f"{day['temperature']['max']}°{day['temperature']['min']}°"
+    assert page.select_one(".columns .aside").get_text() == f"{day['temperature']['min']}°"
+    assert (detail, shade[1], drop) == (f"{day['rain_probability']}%", f"rain-{rain_step(day['rain_probability'])}", True)
+
+
+@pytest.mark.parametrize("cls, dataset", [(SkylineHourlyPage, "hourly_forecasts"), (SkylineDailyPage, "daily_forecasts"),
+                                          (SkylineTomorrowPage, "daily_forecasts")])
+def test_a_page_without_its_forecasts_is_skipped(data, cls, dataset):
+    with pytest.raises(SkipPage):
+        _render_page(cls, {**data, dataset: []})
+
+
+def test_the_today_page_shows_the_low_rain_and_wind_under_the_high(data):
+    data["daily_summary"] = {**data["daily_summary"], "temperature": {"unit": "°C", "min": -2, "max": 6},
+                             "rain_probability": 47, "wind": {"unit": "kmh", "value": 13.6}, "sky": "cloudy"}
+    page = _render_page(SkylineTodayPage, data)
+    assert page.select_one("#temp").get_text() == "6°"
+    assert _columns(page) == [("Low", "-2°", "", None, False), ("Rain", "47%", "", ["rain", "rain-2"], True),
+                              ("Wind", "14", "kph", None, False)]
+    assert "skyline/sky/day-cloudy-" in page.select_one(".scene")["style"]
+
+
+def test_the_tomorrow_page_names_tomorrow_in_the_place_line(data):
+    page = _render_page(SkylineTomorrowPage, data)
+    assert [s.get_text() for s in page.select("#where span")] == ["Cork", "Tomorrow, Saturday 14"]

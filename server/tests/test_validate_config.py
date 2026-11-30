@@ -186,9 +186,8 @@ def test_every_page_uses_the_classic_theme_unless_set():
 
 
 @pytest.mark.parametrize("pages, words", [
-    ({"today": {"theme": "neon"}}, "pages.today.theme 'neon' does not exist (choose from: classic)"),
+    ({"today": {"theme": "neon"}}, "pages.today.theme 'neon' does not exist (choose from: classic, skyline)"),
     ({"current": {"theme": "neon"}}, "pages.current.theme 'neon' does not exist (choose from: classic, skyline)"),
-    ({"today": {"theme": "skyline"}}, "pages.today.theme 'skyline' has no today page"),
     ({"weekly": {"theme": "classic"}}, "pages.weekly: no such page (choose from: today, current, hourly, daily, tomorrow)"),
     ({"today": "classic"}, "pages.today must hold settings, such as theme: classic"),
     (["today"], "pages must name page types"),
@@ -199,6 +198,17 @@ def test_a_bad_page_theme_is_a_clear_error(pages, words, caplog):
     with pytest.raises(SystemExit):
         validate_config(c)
     assert words in caplog.text
+
+
+def test_a_theme_without_the_page_is_a_clear_error(monkeypatch, caplog):
+    from views.themes import THEMES, Theme
+    from views.skyline import SkylineCurrentPage
+    monkeypatch.setitem(THEMES, "partial", Theme("partial", "Partial", {"current": SkylineCurrentPage}))
+    c = base()
+    c["pages"] = {"today": {"theme": "partial"}}
+    with pytest.raises(SystemExit):
+        validate_config(c)
+    assert "pages.today.theme 'partial' has no today page" in caplog.text
 
 
 def test_a_theme_without_that_page_type_is_a_clear_error(monkeypatch, caplog):
