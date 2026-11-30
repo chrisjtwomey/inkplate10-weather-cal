@@ -12,10 +12,10 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
   background-position: center bottom;
 }
 
-#temp { position: absolute; left: 52px; top: 30px; margin: 0;
-        font-family: "Bodoni Moda", serif; font-size: 250px; font-weight: 400; line-height: 1; }
-#cond { position: absolute; left: 60px; top: 290px; margin: 0;
-        font-family: "Bodoni Moda", serif; font-size: 62px; font-weight: 400; line-height: 1.1; }
+/* The top text is an SVG (views/skyline.py): the picture's clean copy under each letter, then the words. */
+.sky-text { position: absolute; inset: 0; overflow: visible; }
+.sky-text text { font-family: "Bodoni Moda", serif; font-weight: 400; }
+.sky-text .words { fill: var(--ink); }
 #foot { position: absolute; left: 56px; right: 56px; bottom: 40px; }
 #today { margin: 0; font-family: "Bodoni Moda", serif; font-size: 50px; font-weight: 500; line-height: 1.2; }
 #where { display: flex; justify-content: space-between; margin: 16px 0 0; padding-top: 16px;

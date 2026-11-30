@@ -40,7 +40,7 @@ def test_classic_terms():
 
 def test_skyline_day_range():
     assert (SKYLINE.day_range(4, 11), SKYLINE.day_range(7, 7), SKYLINE.day_range(-3, 2)) == (
-        "4–11° today", "7° today", "-3–2° today")
+        "4° to 11° today", "7° today", "-3° to 2° today")
 
 
 def test_no_view_formats_a_date_with_strftime():

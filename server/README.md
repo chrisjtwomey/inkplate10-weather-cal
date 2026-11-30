@@ -179,9 +179,14 @@ thunder or fog. Most skies come in several compositions, in
 `views/html/skyline/sky/{day|night}-{sky}-{n}.png`, and the page picks one at
 random at each render, so the same weather looks different from one wake to the
 next. When the provider sends no weather text, the page shows the theme's words
-for the sky, such as "Partly cloudy". The picture
-sits at the bottom of the page's inner area, so a shorter `image.innerHeight`
-crops sky, not the river or the words. Its fonts, Bodoni Moda and Cinzel, ship
+for the sky, such as "Partly cloudy". The pictures are 1100 pixels tall and
+sit at the bottom of the page's inner area, so a shorter `image.innerHeight`
+crops sky, not the river or the words. Each picture has a copy with no stars,
+rain or snow, in `sky/clean/`. The page lays it under the words, so nothing
+touches a letter, whatever the temperature or the words. A minus sign takes
+the font's small-text form, because at large sizes Bodoni Moda draws it as a
+hairline that the panel loses. The day's range reads "-5° to 2° today", so a
+minus sign never sits beside a dash. The theme's fonts, Bodoni Moda and Cinzel, ship
 beside it in `views/html/skyline/` under the SIL Open Font License.
 
 Each change to the theme, the map or the list is saved and the page redrawn at
