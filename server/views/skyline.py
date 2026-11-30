@@ -77,12 +77,13 @@ def text_over_sky(lines, picture, bottom):
         return "".join(f'<text {attributes.format(id=id_)} x="{x}" y="{baseline}" font-size="{size}">{thick_minus(text)}</text>'
                        for id_, text, x, baseline, size in lines)
     outline = f'fill="#fff" stroke="#fff" stroke-width="{2 * TEXT_MARGIN}" stroke-linejoin="round"'
+    with_id = 'id="{id}"'
     return (f'<svg class="sky-text" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">'
             f'<defs><mask id="clear-round-text" maskUnits="userSpaceOnUse">'
             f'{texts(outline)}</mask></defs>'
             f'<image href="{clean_copy(picture)}" x="0" y="{bottom - PICTURE_HEIGHT}" width="825" height="{PICTURE_HEIGHT}" '
             f'mask="url(#clear-round-text)"/>'
-            f'<g class="words">{texts('id="{id}"')}</g></svg>')
+            f'<g class="words">{texts(with_id)}</g></svg>')
 
 
 def nearest_hour():
