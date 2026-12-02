@@ -183,7 +183,9 @@ picks one at random at each render, so the same weather looks different from one
 wake to the next. When the provider sends no weather text, the page shows the
 theme's words for the sky, such as "Partly cloudy". The words are white at night
 and over a grey day sky. They are black only over the clear and light-cloud skies
-by day, which are light enough for them.
+by day, which are light enough for them. Rain is white by day and light grey at
+night: dark grey rain merges with the day sky, which is a dither of dark and
+light grey.
 
 The pictures are 1100 pixels tall and sit at the bottom of the page's inner
 area, so a shorter `image.innerHeight` crops sky, not the river or the words.
