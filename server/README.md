@@ -191,9 +191,12 @@ Every page raises the picture 50 pixels over a band, 310 pixels tall on every
 page, white by day and black by night, so the words sit at the same place on it
 on every page. A higher raise brings the clouds into the words. Each picture has
 a copy with no stars, rain or snow, in `sky/clean/`. The page lays it under the
-words, so nothing touches a letter, whatever the temperature or the words. A
-minus sign takes the font's small-text form, because at large sizes Bodoni Moda
-draws it as a hairline that the panel loses.
+words, so nothing touches a letter, whatever the temperature or the words.
+
+At display sizes Bodoni Moda draws hairlines under a pixel wide, which the
+panel's four greys lose. So the page sets the font's optical size: 12 for the
+large text and 6 for the band, whose text is smaller and sits on grey shades.
+A minus sign takes size 6 in the large text too, where it is heavier than at 12.
 
 The band holds a row of columns and the place line. Today and Tomorrow show the
 day's low, chance of rain and wind; Current shows today's low, high and chance

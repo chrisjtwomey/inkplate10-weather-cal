@@ -15,7 +15,9 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
 
 /* The top text is an SVG (views/skyline.py): the picture's clean copy under each letter, then the words. */
 .sky-text { position: absolute; inset: 0; overflow: visible; }
-.sky-text text { font-family: "Bodoni Moda", serif; font-weight: 400; }
+/* Bodoni Moda's optical size follows the text size by default, and its display sizes have hairlines under a
+   pixel that the panel's four greys lose; a small optical size keeps them whole. */
+.sky-text text { font-family: "Bodoni Moda", serif; font-weight: 400; font-variation-settings: 'opsz' 12; }
 .sky-text .words { fill: var(--sky-ink); }
 #foot { position: absolute; left: 56px; right: 56px; bottom: 40px; }
 #where { display: flex; justify-content: space-between; margin: 16px 0 0; padding-top: 16px;
@@ -26,7 +28,7 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
 .band { position: absolute; left: 0; right: 0; bottom: 0; height: 310px; background-color: var(--below); }
 .columns { display: flex; text-align: center; }
 .columns > div { flex: 1; }
-.columns p { margin: 0; font-family: "Bodoni Moda", serif; line-height: 1.2; }
+.columns p { margin: 0; font-family: "Bodoni Moda", serif; font-variation-settings: 'opsz' 6; line-height: 1.2; }
 .columns .heading { font-family: "Cinzel", serif; font-size: 30px; font-weight: 500; letter-spacing: 3px; }
 .columns .value { font-size: 58px; line-height: 1.05; }
 .columns .detail { font-size: 30px; }

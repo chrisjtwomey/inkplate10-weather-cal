@@ -48,8 +48,8 @@ MINUS = re.compile(r"-(?=\d)")
 
 
 def thick_minus(text, tag="tspan"):
-    """The text escaped, each minus sign drawn from the font's small-text design: at display sizes
-    Bodoni Moda draws "-" as a hairline that the panel loses."""
+    """The text escaped, each minus sign drawn from the font's smallest optical size, which draws it
+    heavier than the larger sizes do."""
     return MINUS.sub(f"""<{tag} style="font-variation-settings: 'opsz' 6">-</{tag}>""", escape(text))
 
 
