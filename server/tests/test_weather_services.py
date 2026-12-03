@@ -670,6 +670,15 @@ def test_meteireann_gives_the_sky_now(meteirann_endpoints):
     _sky_now(MetEireannService(location="Dublin", num_hours=6, metric=True))
 
 
+@pytest.mark.parametrize("metric", [True, False])
+def test_mock_days_low_is_below_its_high(metric):
+    svc = MockWeatherService(location="Cork", num_hours=6, metric=metric)
+    for seed in range(200):
+        svc._seed = seed
+        t = svc.get_daily_summary()["temperature"]
+        assert t["min"] < t["max"], (seed, t)
+
+
 def test_mock_gives_the_sky_of_its_icon():
     cc = _sky_now(MockWeatherService(location="Cork", num_hours=6, metric=True))
     assert cc["sky"] == sky_of(cc["icon"])
