@@ -7,7 +7,7 @@ from freezegun import freeze_time
 
 import weather.mock.mock  # noqa: F401  (registers "mock")
 from epd_server.page import SkipPage
-from views.skyline import (COLUMNS, PICTURE_HEIGHT, RAISED, SKY_PICTURES, SkylineCurrentPage, SkylineDailyPage,
+from views.skyline import (COLUMNS, LAYOUT_HEIGHT, PICTURE_HEIGHT, RAISED, SKY_PICTURES, SkylineCurrentPage, SkylineDailyPage,
                            SkylineHourlyPage, SkylineTodayPage, SkylineTomorrowPage, clean_copy, every_nth, rain_step,
                            sky_picture, thick_minus)
 from views.words import SKYLINE
@@ -80,6 +80,15 @@ def test_the_text_keeps_its_place_on_the_picture_when_the_inner_area_is_shorter(
     page = _render(data, inner_height=1000)
     assert page.select_one("image")["y"] == str(1000 - RAISED - PICTURE_HEIGHT)
     assert page.select_one("#temp")["y"] == str(1000 - 855)
+
+
+def test_a_taller_inner_area_keeps_the_picture_and_text_in_place(data):
+    laid_out, taller = _render(data, inner_height=LAYOUT_HEIGHT), _render(data, inner_height=LAYOUT_HEIGHT + 75)
+    top = LAYOUT_HEIGHT - RAISED - PICTURE_HEIGHT
+    for page in (laid_out, taller):
+        assert page.select_one("image")["y"] == str(top)
+        assert page.select_one("#temp")["y"] == str(LAYOUT_HEIGHT - 855)
+        assert f"background-position: center {top}px" in page.select_one(".scene")["style"]
 
 
 def test_a_minus_sign_is_drawn_thick_and_a_hyphen_is_not():

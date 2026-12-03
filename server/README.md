@@ -187,11 +187,14 @@ by day, which are light enough for them. Rain is white by day and light grey at
 night: dark grey rain merges with the day sky, which is a dither of dark and
 light grey.
 
-The pictures are 1100 pixels tall and sit at the bottom of the page's inner
-area, so a shorter `image.innerHeight` crops sky, not the river or the words.
-Every page raises the picture 50 pixels over a band, 310 pixels tall on every
-page, white by day and black by night, so the words sit at the same place on it
-on every page. A higher raise brings the clouds into the words. Each picture has
+The pictures are 1100 pixels tall. The pages are laid out for an
+`image.innerHeight` of 1125: the picture sits 50 pixels above the bottom of the
+inner area, over a band 310 pixels tall at the bottom, white by day and black by
+night. The words sit at the same place on the picture on every page. A higher
+raise brings the clouds into the words. A taller inner area keeps the picture
+where it is, and the band moves down to show more of the river. A shorter one
+moves the picture up with the band, so it crops sky, not the river; below about
+1050 it crops the top of the temperature too. Each picture has
 a copy with no stars, rain or snow, in `sky/clean/`. The page lays it under the
 words, so nothing touches a letter, whatever the temperature or the words.
 

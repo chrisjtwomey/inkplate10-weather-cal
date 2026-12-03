@@ -4,9 +4,11 @@ The backgrounds come from city-silhouette-creator's kit cork/v1, built with its
 tools/build_landscape_background.py: one picture of each sky by day and by night,
 in one or more compositions, at html/skyline/sky/{day|night}-{sky}-{n}.png, with a
 copy without stars, streaks, rain or snow at sky/clean/. Each is PICTURE_HEIGHT
-tall and sits on the bottom of the inner area, so a shorter inner area crops sky,
-not the river or the text. Every page raises the picture by RAISED, so the river
-shows above the band at the bottom, and puts its top text at the same place on it.
+tall. On an inner area LAYOUT_HEIGHT tall, every page raises the picture by RAISED
+over the band at the bottom, so the river shows above the band. A taller inner area
+keeps the picture there and the band moves down over more river; a shorter one moves
+the picture up with the band, cropping sky, not the river. The top text keeps its
+place on the picture.
 """
 import datetime as dt
 import random
@@ -27,6 +29,7 @@ SKY_PICTURES = {"clear": 1, "light": 1, "partly": 5, "cloudy": 3, "rain": 3, "sn
 
 PICTURE_HEIGHT = 1100      # the pictures' height
 TEXT_MARGIN = 6            # how far round each letter the picture's stars, streaks, rain and snow are cleared
+LAYOUT_HEIGHT = 1125       # the inner height the pages are laid out for: a taller one keeps the picture where it is
 RAISED = 50                # how far the pages raise the picture above the band; more brings clouds into the text
 COLUMNS = 6                # the most columns a band shows
 WHITE_DAY_SKIES = ("clear", "light")    # the day skies light enough for black text; the rest take white
@@ -102,7 +105,7 @@ class SkylinePage(Page):
 
     def _draw(self, title, sky, time_of_day, big, word, columns, when):
         picture = sky_picture(sky, time_of_day)
-        height = self.image_inner_height
+        bottom = min(self.image_inner_height, LAYOUT_HEIGHT) - RAISED
         self.log.info("Rendering %s page (skyline, %s, %s)", self.name, sky, time_of_day)
         self.airium = a = Airium()
         a("<!DOCTYPE html>")
@@ -118,9 +121,9 @@ class SkylinePage(Page):
                     with a.div(klass="inner-canvas"):
                         with a.div(klass="inner-canvas-content scene",
                                    style=f"background-image: url('{picture}'); "
-                                         f"background-position: center bottom {RAISED}px"):
-                            a(text_over_sky((("temp", big, 52, height - 855, 250), ("cond", word, 60, height - 757, 62)),
-                                            picture, height - RAISED))
+                                         f"background-position: center {bottom - PICTURE_HEIGHT}px"):
+                            a(text_over_sky((("temp", big, 52, bottom - 805, 250), ("cond", word, 60, bottom - 707, 62)),
+                                            picture, bottom))
                             a.div(klass="band")
                             with a.div(id="foot"):
                                 self._columns(a, columns)
