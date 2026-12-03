@@ -39,6 +39,8 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
    the band's colour, so the night scale runs the other way. The panel shows #d4d4d4 and #2b2b2b as dithers,
    a step between its four greys. */
 .columns > .rain { margin: 0 4px; padding: 6px 0 10px; border-radius: 10px; }
+/* A plain column beside a shaded one takes the same top padding, so their headings and values share a line. */
+.columns:not(.time-axis) > div:not(.rain) { padding-top: 6px; }
 .columns > .rain-1 { background-color: #d4d4d4; }
 .columns > .rain-2 { background-color: #aaa; }
 .columns > .rain-3 { background-color: #555; color: #fff; }
