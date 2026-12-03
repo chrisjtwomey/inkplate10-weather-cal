@@ -185,7 +185,8 @@ theme's words for the sky, such as "Partly cloudy". The words are white at night
 and over a grey day sky. They are black only over the clear and light-cloud skies
 by day, which are light enough for them. Rain is white by day and light grey at
 night: dark grey rain merges with the day sky, which is a dither of dark and
-light grey.
+light grey. The river reflects the sun or the moon only under a sky that shows
+it: clear, light cloud or partly cloudy.
 
 The pictures are 1100 pixels tall. The pages are laid out for an
 `image.innerHeight` of 1125: the picture sits 50 pixels above the bottom of the
