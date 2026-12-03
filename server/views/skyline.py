@@ -137,13 +137,24 @@ class SkylinePage(Page):
     def _columns(self, a, columns):
         with a.div(klass="columns"):
             for column in columns:
-                shade = {} if column.rain is None else {"klass": f"rain rain-{rain_step(column.rain)}"}
-                with a.div(**shade):
+                with a.div(**self._classes(column)):
                     a.p(klass="heading", _t=column.heading)
-                    drop = RAIN_DROP if column.rain is not None else ""
-                    aside = f'<span class="aside">{thick_minus(column.aside, "span")}</span>' if column.aside else ""
-                    a.p(klass="value", _t=("" if column.detail else drop) + thick_minus(column.value, "span") + aside)
-                    a.p(klass="detail", _t=(drop if column.detail else "") + thick_minus(column.detail, "span"))
+                    self._figures(a, column)
+
+    @staticmethod
+    def _classes(column, *classes):
+        """The column's classes: these, and its shade if it has a chance of rain."""
+        if column.rain is not None:
+            classes += ("rain", f"rain-{rain_step(column.rain)}")
+        return {"klass": " ".join(classes)} if classes else {}
+
+    @staticmethod
+    def _figures(a, column):
+        """The column's value and detail, with a raindrop before its chance of rain."""
+        drop = RAIN_DROP if column.rain is not None else ""
+        aside = f'<span class="aside">{thick_minus(column.aside, "span")}</span>' if column.aside else ""
+        a.p(klass="value", _t=("" if column.detail else drop) + thick_minus(column.value, "span") + aside)
+        a.p(klass="detail", _t=(drop if column.detail else "") + thick_minus(column.detail, "span"))
 
     def _rain(self, chance):
         return Column(self.words["rain"], self.words.percent(chance), rain=chance)
@@ -220,6 +231,17 @@ class SkylineHourlyPage(SkylinePage):
         self._draw_day(self.words["title_hourly"], kwargs["daily_summary"], columns,
                        self.words.hour_and_day(nearest_hour()))
 
+    def _columns(self, a, columns):
+        """The hours on a time axis, over their columns, so the band reads as a timeline and not as Daily's cards."""
+        with a.div(klass="columns time-axis"):
+            for column in columns:
+                with a.div():
+                    a.p(klass="heading", _t=column.heading)
+        with a.div(klass="columns"):
+            for column in columns:
+                with a.div(**self._classes(column)):
+                    self._figures(a, column)
+
 
 class SkylineDailyPage(SkylinePage):
     """Today's high and sky at the top; in the band, up to COLUMNS days with their high, low and chance of rain."""
@@ -238,3 +260,11 @@ class SkylineDailyPage(SkylinePage):
                    for d in days[:COLUMNS]]
         self._draw_day(self.words["title_daily"], kwargs["daily_summary"], columns,
                        self.words.date_long(dt.date.today()))
+
+    def _columns(self, a, columns):
+        """Each day a card with its name in a tab, like a calendar page, so the band does not read as Hourly's timeline."""
+        with a.div(klass="columns"):
+            for column in columns:
+                with a.div(**self._classes(column, "card")):
+                    a.p(klass="heading", _t=column.heading)
+                    self._figures(a, column)

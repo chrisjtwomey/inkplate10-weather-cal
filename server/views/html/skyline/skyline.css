@@ -47,3 +47,15 @@ body.night .columns > .rain-1 { background-color: #2b2b2b; }
 body.night .columns > .rain-2 { background-color: #555; }
 body.night .columns > .rain-3 { background-color: #aaa; color: #000; }
 body.night .columns > .rain-4 { background-color: #fff; color: #000; }
+
+/* Hourly: the hours over a line with a tick under each, so its columns read as a timeline. */
+.time-axis { border-bottom: 3px solid var(--ink); margin-bottom: 10px; }
+.time-axis > div { position: relative; padding-bottom: 8px; }
+.time-axis > div::after { content: ""; position: absolute; left: calc(50% - 1.5px); bottom: -11.5px;
+                          width: 3px; height: 20px; background-color: var(--ink); }
+
+/* Daily: each day an outlined card with its name in a tab, like a calendar page. On the darkest shade a line
+   in the band's colour parts the tab from the card, so every tab keeps the same colour. */
+.columns > .card { margin: 0 5px; padding: 0 0 8px; border: 3px solid var(--ink); overflow: hidden; }
+.card .heading { padding: 2px 0 4px; margin-bottom: 4px; background-color: var(--ink); color: var(--below); }
+.columns > .card.rain-4 .heading { box-shadow: inset 0 -3px var(--below); }

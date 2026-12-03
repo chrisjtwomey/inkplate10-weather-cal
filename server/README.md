@@ -213,6 +213,12 @@ more. The dithers mix two of the panel's four greys, to give a step between
 them. Tomorrow is not drawn when the forecast has no entry for tomorrow, nor
 Hourly or Daily with no forecasts.
 
+Hourly and Daily mark their columns differently, because both show a row of
+shaded columns and would otherwise look alike from across the room. Hourly puts
+its hours on a line with a tick at each, over the columns, so they read as a
+timeline. Daily draws each day as an outlined card with its name in a black tab,
+like a calendar page. On a black card, a white line parts the tab from the card.
+
 The theme's fonts, Bodoni Moda and Cinzel, ship beside it in
 `views/html/skyline/` under the SIL Open Font License.
 

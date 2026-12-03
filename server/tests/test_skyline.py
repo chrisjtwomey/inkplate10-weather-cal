@@ -120,8 +120,12 @@ def _render_page(cls, data):
 
 
 def _columns(page):
-    return [(c.select_one(".heading").get_text(), c.select_one(".value").get_text(), c.select_one(".detail").get_text(),
-             c.get("class"), bool(c.select(".drop"))) for c in page.select(".columns > div")]
+    return [(_text(c.select_one(".heading")), c.select_one(".value").get_text(), c.select_one(".detail").get_text(),
+             c.get("class"), bool(c.select(".drop"))) for c in page.select(".columns:not(.time-axis) > div")]
+
+
+def _text(tag):
+    return tag.get_text() if tag else None
 
 
 def test_the_hourly_page_shades_each_hour_by_its_chance_of_rain(data):
@@ -132,6 +136,20 @@ def test_the_hourly_page_shades_each_hour_by_its_chance_of_rain(data):
         ("7°", "10%", ["rain", "rain-0"], True), ("9°", "30%", ["rain", "rain-1"], True),
         ("11°", "50%", ["rain", "rain-2"], True), ("-1°", "70%", ["rain", "rain-3"], True),
         ("10°", "90%", ["rain", "rain-4"], True), ("8°", "100%", ["rain", "rain-4"], True)]
+
+
+def test_the_hourly_page_puts_its_hours_on_a_time_axis_over_the_columns(data):
+    page = _render_page(SkylineHourlyPage, data)
+    hours = [h.get_text() for h in page.select(".time-axis > div > .heading")]
+    assert hours == [SKYLINE.hour(h["dt"]) for h in every_nth(data["hourly_forecasts"], COLUMNS)]
+    assert [heading for heading, *_ in _columns(page)] == [None] * len(hours)
+
+
+def test_the_daily_page_draws_each_day_as_a_card_under_its_name(data):
+    page = _render_page(SkylineDailyPage, data)
+    columns = _columns(page)
+    assert all("card" in shade for _, _, _, shade, _ in columns)
+    assert [heading for heading, *_ in columns] == [SKYLINE.weekday_short(d["dt"]) for d in data["daily_forecasts"][:COLUMNS]]
 
 
 def test_the_hourly_page_shows_at_most_its_columns(data):
@@ -145,7 +163,8 @@ def test_the_daily_page_shows_each_days_high_low_and_rain(data):
     heading, value, detail, shade, drop = _columns(page)[0]
     assert value == f"{day['temperature']['max']}°{day['temperature']['min']}°"
     assert page.select_one(".columns .aside").get_text() == f"{day['temperature']['min']}°"
-    assert (detail, shade[1], drop) == (f"{day['rain_probability']}%", f"rain-{rain_step(day['rain_probability'])}", True)
+    assert (detail, drop) == (f"{day['rain_probability']}%", True)
+    assert f"rain-{rain_step(day['rain_probability'])}" in shade
 
 
 @pytest.mark.parametrize("cls, dataset", [(SkylineHourlyPage, "hourly_forecasts"), (SkylineDailyPage, "daily_forecasts"),
