@@ -186,7 +186,10 @@ and over a grey day sky. They are black only over the clear and light-cloud skie
 by day, which are light enough for them. Rain is white by day and light grey at
 night: dark grey rain merges with the day sky, which is a dither of dark and
 light grey. The river reflects the sun or the moon only under a sky that shows
-it: clear, light cloud or partly cloudy.
+it: clear, light cloud or partly cloudy. By day the hills are a far ridge in a
+grey checker behind a dark grey near ridge with trees along its crest: darker
+than every day sky's horizon, so they never merge with a grey sky. Under snow,
+the far ridge's peaks are white.
 
 The pictures are 1100 pixels tall. The pages are laid out for an
 `image.innerHeight` of 1125: the picture sits 50 pixels above the bottom of the
