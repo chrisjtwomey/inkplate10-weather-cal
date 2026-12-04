@@ -166,8 +166,8 @@ lays it out.
   draw it, and the size saves by itself a second after you stop. **Default
   size** puts back the theme's size.
 - **Sample weather** fills the page with made-up weather, for a page that is not
-  drawn now. The page is drawn as large as fits the window; **Actual size**
-  shows it at the panel's size.
+  drawn now. The battery level stays the display's own. The page is drawn as
+  large as fits the window; **Actual size** shows it at the panel's size.
 - **Panel view** shows the page as the server draws it for the display, in its
   four greys. The editor's own view draws the pencil effect in the browser, so it
   can follow each drag at once.
@@ -347,7 +347,7 @@ To show the page, add `tides.png` to a set in `display.pools`.
 
 - `setup(mod)` gives the mod's pages and its source. Give `None` for the source if the pages read only the server's data.
 - `**mod.page_kwargs` gives a page its size and output folder. The server copies the mod's files to `data/mods/<folder>` and writes the page there, so a link such as `tides.css` works.
-- `requires` can also name the server's data: `map_url`, `photo_urls` (each page type's photo today, for the pages that have one), and the four names in [weather/README.md](weather/README.md#how-a-provider-fits-in).
+- `requires` can also name the server's data: `map_url`, `photo_urls` (each page type's photo today, for the pages that have one), `battery_percent` (the charge the display reported last, or after a server restart its newest log reading, or `None` before either), and the four names in [weather/README.md](weather/README.md#how-a-provider-fits-in).
 - Keep a mod's Python in `mod.py`. The server does not make its other Python files available to import.
 - A mod can import only what the server image holds, such as `requests` and `airium`. For anything else, build your own image.
 
@@ -435,6 +435,7 @@ Subscribe to that topic, for example from Home Assistant, to get the reminder.
 - It publishes once for each change, and the broker keeps the last message for a subscriber that starts later.
 - After a server restart it publishes the current state once more, so a subscriber can get a second `low` in one low period.
 - It needs `mqtt.enabled` on the server and `mqtt_logger.enabled` on the display.
+- The battery level the pages show does not need them: the display reports its charge on every request. Until it has, for example after a server restart, the newest log line stands in, and that needs both settings.
 
 ### The Settings page and sign-in
 

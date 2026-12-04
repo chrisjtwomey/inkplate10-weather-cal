@@ -20,6 +20,7 @@ import logging.config
 import yaml
 from views.themes import DEFAULT_THEME, PAGE_TYPES, THEMES, page_class, picture_box
 from views.page import PICTURES
+from battery_level import BatterySource
 from battery_reminder import RemindingLogStore
 from maps import MAP_PROVIDERS, MapCache, StaticMapSource, create_provider
 from photos import PhotoSource, PhotoStore, photos_blueprint
@@ -373,17 +374,17 @@ def main():
     # Each fetches at the first render that needs it, after the server is up.
     # Each page declares what it needs in Page.requires.
     photo_source = PhotoSource(photo_store, page_sets=lambda: photo_pages, boxes=boxes)
-    sources = [StaticMapSource(map_cache, cfg.location), weather_svc, photo_source]
+    logs_file = os.path.join(cwd, cfg.logs_path)
+    os.makedirs(os.path.dirname(logs_file), exist_ok=True)
+    board_logs = RemindingLogStore(logs_file, prefix=cfg.core.mqtt.prefix, mqtt_client=lambda: server.mqtt_client,
+                                   keep_days=cfg.logs_days)
+    sources = [StaticMapSource(map_cache, cfg.location), weather_svc, photo_source,
+               BatterySource(lambda: server.battery_percent(), board_logs)]
     try:
         mods = load_mods(os.path.join(cwd, "mods"), os.path.join(cwd, "data", "mods"), config, geometry, pages, sources)
     except ModError as exc:
         log.exception(str(exc))
         sys.exit(1)
-
-    logs_file = os.path.join(cwd, cfg.logs_path)
-    os.makedirs(os.path.dirname(logs_file), exist_ok=True)
-    board_logs = RemindingLogStore(logs_file, prefix=cfg.core.mqtt.prefix, mqtt_client=lambda: server.mqtt_client,
-                                   keep_days=cfg.logs_days)
 
     try:
         server = DisplayServer(
@@ -443,12 +444,11 @@ def main():
         theme = settings.page_themes[name]
         page = page_class(theme, name)(**geometry, picture="photos", words=THEMES[theme].words,
                                        place=place_name(settings.location), **sizes(settings, name))
+        data = dict(CompositeSource(*sources).datasets())
         if sample:
-            data = _create_weather_service("mock", location=settings.location,
-                                           num_hours=settings.num_hourly_forecasts or 6,
-                                           metric=settings.weather_metric).datasets()
-        else:
-            data = CompositeSource(*sources).datasets()
+            data.update(_create_weather_service("mock", location=settings.location,
+                                                num_hours=settings.num_hourly_forecasts or 6,
+                                                metric=settings.weather_metric).datasets())
         try:
             page.template(**{k: "map.png" if k == "map_url" else {name: f"photo-{name}.png"} if k == "photo_urls"
                              else data[k]() for k in page.requires})

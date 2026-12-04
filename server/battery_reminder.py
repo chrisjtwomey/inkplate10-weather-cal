@@ -17,7 +17,8 @@ from epd_server import LogStore
 log = logging.getLogger(__name__)
 
 LOW_LINE = "battery low, charge soon!"
-PERCENT_LINE = re.compile(r"approx battery capacity: (\d+)%")
+PERCENT_WORDS = "approx battery capacity: "
+PERCENT_LINE = re.compile(re.escape(PERCENT_WORDS) + r"(\d+)%")
 # Far above the board's 10% low threshold, so that a small change in a reading
 # cannot end a low period.
 CHARGED_ABOVE_PERCENT = 20
