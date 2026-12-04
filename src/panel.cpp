@@ -8,12 +8,6 @@
 #include "log_utils.h"
 #include "progress_bar.h"
 #include "time_utils.h"
-#include "version.h"
-
-// Where the running version sits: top-left, clear of the battery indicator
-// in the opposite corner.
-#define VERSION_TEXT_X 12
-#define VERSION_TEXT_Y 32
 
 // A page is drawn in the panel's 3-bit mode, where a colour is a level. The
 // driver's BLACK and WHITE are its 1-bit values.
@@ -23,17 +17,6 @@ static const uint16_t kLevelWhite = 7;
 // Where the battery text's baseline sits in the height of its bounds, to line
 // it up with the icon.
 static const double kBatteryBaselineRatio = 0.75;
-
-// The version, small, in the corner of every page. It is the only proof from
-// across the room that an update landed: the number changes and nobody went
-// near the board.
-void drawClientVersion() {
-    epdBoard().setFont(&Merienda_Regular12pt7b);
-    epdBoard().setTextSize(1);
-    epdBoard().setTextColor(BLACK);
-    epdBoard().setCursor(VERSION_TEXT_X, VERSION_TEXT_Y);
-    epdBoard().print(CLIENT_VERSION);
-}
 
 void displayMessage(const char* msg, int batteryRemainingPercent) {
     // Restore the cached image so the banner overlays it rather than

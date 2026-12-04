@@ -56,7 +56,6 @@ extern NetworkStubs netStubs;
 //                savePageCache)
 // ---------------------------------------------------------------------------
 struct DisplayStubs {
-    bool clientVersionDrawn;
     // --- inputs ---
     esp_err_t drawImageResult      = ESP_OK;
     bool      savePageCacheResult  = true;

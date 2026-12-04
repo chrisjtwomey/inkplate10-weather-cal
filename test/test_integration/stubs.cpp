@@ -78,6 +78,10 @@ int batteryPercent(double) {
     return batteryStubs.percent;
 }
 
+void rememberBatteryPercent(int) {}
+
+int rememberedBatteryPercent() { return -1; }
+
 // ---------------------------------------------------------------------------
 // network_utils stubs
 // ---------------------------------------------------------------------------
@@ -162,8 +166,6 @@ void displayBatteryStatus(int percent, bool invert) {
     dispStubs.lastBatteryPercent = percent;
     dispStubs.lastBatteryInvert  = invert;
 }
-
-void drawClientVersion() { dispStubs.clientVersionDrawn = true; }
 
 void beginUpdateProgress(const char* version) { dispStubs.updateScreenVersion = version; }
 void showUpdateProgress(int, int) {}

@@ -73,25 +73,13 @@ void test_happy_path_sleeps_for_server_refresh_seconds() {
     TEST_ASSERT_FALSE(sleepStubs.sleepUntilCalled); // absolute sleep must NOT fire
 }
 
-void test_happy_path_displays_battery_status() {
+void test_a_page_carries_no_battery_from_the_board() {
     happyPathStubs();
     batteryStubs.percent = 55;
 
     run_app();
 
-    TEST_ASSERT_EQUAL(1, dispStubs.displayBatteryCallCount);
-    TEST_ASSERT_EQUAL(55, dispStubs.lastBatteryPercent);
-    TEST_ASSERT_FALSE(dispStubs.lastBatteryInvert);
-}
-
-void test_happy_path_prints_the_running_version_on_the_page() {
-    happyPathStubs();
-
-    run_app();
-
-    // Drawn in the same overlay as the battery, so it lands on the page
-    // itself rather than on an error banner.
-    TEST_ASSERT_TRUE(dispStubs.clientVersionDrawn);
+    TEST_ASSERT_EQUAL(0, dispStubs.displayBatteryCallCount);
 }
 
 void test_happy_path_calls_board_display() {
@@ -594,8 +582,7 @@ int main(int argc, char** argv) {
 
     // Happy path
     RUN_TEST(test_happy_path_sleeps_for_server_refresh_seconds);
-    RUN_TEST(test_happy_path_displays_battery_status);
-    RUN_TEST(test_happy_path_prints_the_running_version_on_the_page);
+    RUN_TEST(test_a_page_carries_no_battery_from_the_board);
     RUN_TEST(test_happy_path_calls_board_display);
     RUN_TEST(test_happy_path_saves_image_cache);
     RUN_TEST(test_happy_path_resets_backoff_step);

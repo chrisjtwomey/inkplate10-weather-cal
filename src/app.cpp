@@ -222,9 +222,7 @@ void run_app() {
     // network after it, the radio goes off before it: after the decode, so
     // a page that will not decode still reaches the log.
     const bool updateOffered = page.response.firmwareVersion[0] != '\0';
-    const auto indicators = [batteryPercent, updateOffered] {
-        displayBatteryStatus(batteryPercent, false);
-        drawClientVersion();
+    const auto indicators = [updateOffered] {
         markStep("decode");
         if (!updateOffered) radioOff();
     };

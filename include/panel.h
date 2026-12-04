@@ -20,14 +20,12 @@
 void displayMessage(const char* msg, int batteryRemainingPercent);
 
 /**
-  Draw the battery percentage and its icon in the top-right corner.
+  Draw the battery percentage and its icon in the top-right corner of a
+  message screen. A page from the server draws its own battery.
 
-  @param invert for drawing over a dark banner rather than over a page.
+  @param invert for drawing over a dark banner.
 */
 void displayBatteryStatus(int batteryRemainingPercent, bool invert);
-
-/** Draw the version this image was built from, in the top-left corner. */
-void drawClientVersion();
 
 /** Before takeOfferedUpdate(): the version the update screen names. */
 void beginUpdateProgress(const char* version);
