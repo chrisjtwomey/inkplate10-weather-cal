@@ -58,7 +58,7 @@ def data():
     with freeze_time(NOW):
         weather = create("mock", location=PLACE, num_hours=6, metric=True)
         found = {name: fetch() for name, fetch in weather.datasets().items()}
-    return {**found, "map_url": "map.png", "photo_urls": {t: "photo.png" for t in PAGE_TYPES}}
+    return {**found, "map_url": "map.png", "photo_urls": {t: "photo.png" for t in PAGE_TYPES}, "battery_percent": 97}
 
 
 @pytest.mark.parametrize("theme, page_type, picture, size", CASES,

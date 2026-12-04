@@ -220,6 +220,13 @@ more. The dithers mix two of the panel's four greys, to give a step between
 them. Tomorrow is not drawn when the forecast has no entry for tomorrow, nor
 Hourly or Daily with no forecasts.
 
+The place line shows the place, then the display's battery as a small battery
+outline filled to its level with the percentage, then on the right the time or
+the date. The battery is part of the page, in the line's own type and colour,
+so it reads on the white band by day and the black band by night; with no
+reading yet it is left out. The line is set small enough that the longest dates, such as "Wednesday 30
+September" and "Tomorrow, Wednesday 30", still fit on one line beside "100%".
+
 Hourly and Daily mark their columns differently, because both show a row of
 shaded columns and would otherwise look alike from across the room. Hourly puts
 its hours on a line with a tick at each, over the columns, so they read as a

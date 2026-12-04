@@ -20,9 +20,13 @@ body, .inner-canvas-outer, .inner-canvas { background-color: var(--below); }
 .sky-text text { font-family: "Bodoni Moda", serif; font-weight: 400; font-variation-settings: 'opsz' 12; }
 .sky-text .words { fill: var(--sky-ink); }
 #foot { position: absolute; left: 56px; right: 56px; bottom: 40px; }
+/* The place line: the place and the battery on the left, the time or date on the right. Its size lets the
+   longest dates, "Wednesday 30 September" and "Tomorrow, Wednesday 30", share one line with the battery at 100%. */
 #where { display: flex; justify-content: space-between; margin: 16px 0 0; padding-top: 16px;
          border-top: 2px solid var(--soft); color: var(--soft);
-         font-family: "Cinzel", serif; font-size: 32px; font-weight: 500; letter-spacing: 4px; line-height: 1.2; }
+         font-family: "Cinzel", serif; font-size: 28px; font-weight: 500; letter-spacing: 3px; line-height: 1.2; }
+#where .battery { margin-left: 24px; }
+#where .battery svg { width: 30px; height: 16px; margin-right: 10px; vertical-align: -1px; }
 
 /* The band under the raised picture: a row of columns above the place line. */
 .band { position: absolute; left: 0; right: 0; bottom: 0; height: 310px; background-color: var(--below); }

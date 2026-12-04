@@ -66,6 +66,18 @@ RAIN_DROP = ('<svg class="drop" viewBox="0 0 36 47" aria-hidden="true">'
              '<path d="M10 31 A8 8 0 0 0 18 39" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask>'
              '<path d="M18 2 C18 2 3 21 3 31 A15 15 0 0 0 33 31 C33 21 18 2 18 2 Z" mask="url(#drop-shine)"/></svg>')
 
+BATTERY_BAR = 20           # the glyph's charge bar when full, in its own units
+
+
+def battery_glyph(percent):
+    """A battery outline in the text's colour, its bar filled as far as ``percent``."""
+    return ('<svg viewBox="0 0 34 18" aria-hidden="true">'
+            '<rect x="1.5" y="1.5" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
+            '<rect x="30" y="6" width="3" height="6" fill="currentColor"/>'
+            f'<rect class="charge" x="5" y="5" width="{BATTERY_BAR * percent / 100:.1f}" height="8" fill="currentColor"/>'
+            '</svg>')
+
+
 Column = namedtuple("Column", "heading value detail aside rain", defaults=("", "", None))
 Column.__doc__ = """One column of the band. aside: small text after the value; rain: a chance of rain that shades
 the column and puts a raindrop before the percentage, which is the detail or, with no detail, the value."""
@@ -103,7 +115,7 @@ class SkylinePage(Page):
     """A Skyline page: the large top text and a line of words over the raised sky picture, then the band
     with a row of columns and the place line."""
 
-    def _draw(self, title, sky, time_of_day, big, word, columns, when):
+    def _draw(self, title, sky, time_of_day, big, word, columns, when, battery):
         picture = sky_picture(sky, time_of_day)
         bottom = min(self.image_inner_height, LAYOUT_HEIGHT) - RAISED
         self.log.info("Rendering %s page (skyline, %s, %s)", self.name, sky, time_of_day)
@@ -128,14 +140,17 @@ class SkylinePage(Page):
                             with a.div(id="foot"):
                                 self._columns(a, columns)
                                 with a.p(id="where"):
-                                    if self.place:
-                                        a.span(_t=self.place)
+                                    charge = (f'<span class="battery">{battery_glyph(battery)}{battery}%</span>'
+                                              if battery is not None else "")
+                                    if self.place or charge:
+                                        a.span(_t=escape(self.place or "") + charge)
                                     a.span(_t=when)
 
-    def _draw_day(self, title, day, columns, when):
+    def _draw_day(self, title, day, columns, when, battery):
         """Writes a page whose top text is a day's high and sky, over that sky by day."""
         sky = day.get("sky") or sky_of(day.get("icon"))
-        self._draw(title, sky, "day", f"{day['temperature']['max']}°", self.words.sky(sky, "day"), columns, when)
+        self._draw(title, sky, "day", f"{day['temperature']['max']}°", self.words.sky(sky, "day"), columns, when,
+                   battery)
 
     def _columns(self, a, columns):
         with a.div(klass="columns"):
@@ -164,7 +179,7 @@ class SkylinePage(Page):
 
 
 class SkylineCurrentPage(SkylinePage):
-    requires = ("map_url", "current_conditions", "daily_summary")
+    requires = ("map_url", "current_conditions", "daily_summary", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("current", *geometry, **kwargs)
@@ -180,32 +195,33 @@ class SkylineCurrentPage(SkylinePage):
         columns.append(self._rain(summary.get("rain_probability", 0)))
         self._draw(self.words["title_current"], sky, time_of_day, f"{cc['temperature']['value']}°",
                    cc.get("weather_text") or self.words.sky(sky, time_of_day), columns,
-                   self.words.hour_and_day(nearest_hour()))
+                   self.words.hour_and_day(nearest_hour()), kwargs["battery_percent"])
 
 
 class SkylineDayPage(SkylinePage):
     """A day's forecast: its high large, its sky in words, and its low, rain and wind in the band."""
 
-    def _forecast(self, title, day, when):
+    def _forecast(self, title, day, when, battery):
         wind = day.get("wind")
         columns = [Column(self.words["low"], f"{day['temperature']['min']}°"), self._rain(day.get("rain_probability", 0))]
         if wind:
             columns.append(Column(self.words["wind"], str(round(wind["value"])), self.words[wind["unit"]]))
-        self._draw_day(title, day, columns, when)
+        self._draw_day(title, day, columns, when, battery)
 
 
 class SkylineTodayPage(SkylineDayPage):
-    requires = ("map_url", "daily_summary")
+    requires = ("map_url", "daily_summary", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("today", *geometry, **kwargs)
 
     def template(self, **kwargs):
-        self._forecast(self.words["title_today"], kwargs["daily_summary"], self.words.date_long(dt.date.today()))
+        self._forecast(self.words["title_today"], kwargs["daily_summary"], self.words.date_long(dt.date.today()),
+                       kwargs["battery_percent"])
 
 
 class SkylineTomorrowPage(SkylineDayPage):
-    requires = ("map_url", "daily_forecasts")
+    requires = ("map_url", "daily_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("tomorrow", *geometry, **kwargs)
@@ -214,12 +230,12 @@ class SkylineTomorrowPage(SkylineDayPage):
         day = TomorrowPage.pick_tomorrow(kwargs["daily_forecasts"])
         if day is None:
             raise SkipPage("no forecast entry for tomorrow in daily_forecasts")
-        self._forecast(self.words["title_tomorrow"], day, self.words.tomorrow(day["dt"]))
+        self._forecast(self.words["title_tomorrow"], day, self.words.tomorrow(day["dt"]), kwargs["battery_percent"])
 
 
 class SkylineHourlyPage(SkylinePage):
     """Today's high and sky at the top; in the band, up to COLUMNS hours with their temperature and chance of rain."""
-    requires = ("map_url", "daily_summary", "hourly_forecasts")
+    requires = ("map_url", "daily_summary", "hourly_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("hourly", *geometry, **kwargs)
@@ -232,7 +248,7 @@ class SkylineHourlyPage(SkylinePage):
                           self.words.percent(h["rain_probability"]), rain=h["rain_probability"])
                    for h in every_nth(hours, COLUMNS)]
         self._draw_day(self.words["title_hourly"], kwargs["daily_summary"], columns,
-                       self.words.hour_and_day(nearest_hour()))
+                       self.words.hour_and_day(nearest_hour()), kwargs["battery_percent"])
 
     def _columns(self, a, columns):
         """The hours on a time axis, over their columns, so the band reads as a timeline and not as Daily's cards."""
@@ -248,7 +264,7 @@ class SkylineHourlyPage(SkylinePage):
 
 class SkylineDailyPage(SkylinePage):
     """Today's high and sky at the top; in the band, up to COLUMNS days with their high, low and chance of rain."""
-    requires = ("map_url", "daily_summary", "daily_forecasts")
+    requires = ("map_url", "daily_summary", "daily_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__("daily", *geometry, **kwargs)
@@ -262,7 +278,7 @@ class SkylineDailyPage(SkylinePage):
                           rain=d.get("rain_probability", 0))
                    for d in days[:COLUMNS]]
         self._draw_day(self.words["title_daily"], kwargs["daily_summary"], columns,
-                       self.words.date_long(dt.date.today()))
+                       self.words.date_long(dt.date.today()), kwargs["battery_percent"])
 
     def _columns(self, a, columns):
         """Each day a card with its name in a tab, like a calendar page, so the band does not read as Hourly's timeline."""

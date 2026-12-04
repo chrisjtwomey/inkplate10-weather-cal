@@ -37,7 +37,8 @@ def test_every_sky_has_words_by_day_and_night():
 def data():
     with freeze_time("2026-11-13 09:00:00"):
         weather = create("mock", location="Cork", num_hours=6, metric=True)
-        return {**{name: fetch() for name, fetch in weather.datasets().items()}, "map_url": "map.png"}
+        return {**{name: fetch() for name, fetch in weather.datasets().items()}, "map_url": "map.png",
+                "battery_percent": 97}
 
 
 def _render(data, inner_height=1100, **conditions):
@@ -194,5 +195,27 @@ def test_the_today_page_shows_the_low_rain_and_wind_under_the_high(data):
 
 
 def test_the_tomorrow_page_names_tomorrow_in_the_place_line(data):
+    data["battery_percent"] = None
     page = _render_page(SkylineTomorrowPage, data)
     assert [s.get_text() for s in page.select("#where span")] == ["Cork", "Tomorrow, Saturday 14"]
+
+
+@pytest.mark.parametrize("cls", [SkylineCurrentPage, SkylineTodayPage, SkylineTomorrowPage, SkylineHourlyPage,
+                                 SkylineDailyPage])
+def test_every_page_shows_the_battery_after_the_place(data, cls):
+    where = _render_page(cls, data).select_one("#where > span")
+    assert where.contents[0] == "Cork"
+    assert where.select_one(".battery").get_text() == "97%"
+    assert where.select_one(".battery svg")
+
+
+def test_the_battery_glyph_fills_with_the_charge(data):
+    def fill(percent):
+        data["battery_percent"] = percent
+        return float(_render_page(SkylineTodayPage, data).select_one(".battery svg .charge")["width"])
+    assert fill(100) > fill(50) > fill(5) > 0
+
+
+def test_no_reading_shows_no_battery(data):
+    data["battery_percent"] = None
+    assert _render_page(SkylineTodayPage, data).select_one(".battery") is None
