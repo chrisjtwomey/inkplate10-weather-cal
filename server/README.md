@@ -226,6 +226,7 @@ the date. The battery is part of the page, in the line's own type and colour,
 so it reads on the white band by day and the black band by night; with no
 reading yet it is left out. The line is set small enough that the longest dates, such as "Wednesday 30
 September" and "Tomorrow, Wednesday 30", still fit on one line beside "100%".
+Classic shows the same battery in the page's top right corner, in Merienda.
 
 Hourly and Daily mark their columns differently, because both show a row of
 shaded columns and would otherwise look alike from across the room. Hourly puts

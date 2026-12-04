@@ -80,7 +80,7 @@ def _rain_row(a, forecasts, words):
 
 
 class HourlyPage(DetailedPage):
-    requires = ("map_url", "daily_summary", "hourly_forecasts")
+    requires = ("map_url", "daily_summary", "hourly_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__(*geometry, **kwargs)

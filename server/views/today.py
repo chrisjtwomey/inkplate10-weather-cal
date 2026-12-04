@@ -3,7 +3,7 @@ from .simplified import SimplifiedPage
 
 
 class TodayPage(SimplifiedPage):
-    requires = ("map_url", "daily_summary")
+    requires = ("map_url", "daily_summary", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__(*geometry, **kwargs)
@@ -15,6 +15,7 @@ class TodayPage(SimplifiedPage):
 
         super().template(
             map_url=self.picture_url(kwargs),
+            battery_percent=kwargs.get("battery_percent"),
             forecast={
                 "dt": dt.datetime.now(),
                 "icon": ds["icon"],

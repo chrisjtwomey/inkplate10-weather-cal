@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 from airium import Airium
 from epd_server.page import SkipPage
 
-from .page import Page
+from .page import Page, battery_glyph
 from .tomorrow import TomorrowPage
 from weather.service import sky_of
 
@@ -65,18 +65,6 @@ RAIN_DROP = ('<svg class="drop" viewBox="0 0 36 47" aria-hidden="true">'
              '<mask id="drop-shine"><rect width="36" height="47" fill="#fff"/>'
              '<path d="M10 31 A8 8 0 0 0 18 39" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask>'
              '<path d="M18 2 C18 2 3 21 3 31 A15 15 0 0 0 33 31 C33 21 18 2 18 2 Z" mask="url(#drop-shine)"/></svg>')
-
-BATTERY_BAR = 20           # the glyph's charge bar when full, in its own units
-
-
-def battery_glyph(percent):
-    """A battery outline in the text's colour, its bar filled as far as ``percent``."""
-    return ('<svg viewBox="0 0 34 18" aria-hidden="true">'
-            '<rect x="1.5" y="1.5" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
-            '<rect x="30" y="6" width="3" height="6" fill="currentColor"/>'
-            f'<rect class="charge" x="5" y="5" width="{BATTERY_BAR * percent / 100:.1f}" height="8" fill="currentColor"/>'
-            '</svg>')
-
 
 Column = namedtuple("Column", "heading value detail aside rain", defaults=("", "", None))
 Column.__doc__ = """One column of the band. aside: small text after the value; rain: a chance of rain that shades

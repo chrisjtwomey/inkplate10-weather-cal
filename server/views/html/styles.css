@@ -94,3 +94,7 @@ body {
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
+/* The display's battery, top right. */
+#battery { position: absolute; top: 14px; right: 24px; z-index: 2; font-family: "Merienda", serif; font-size: 22px; color: #000; }
+#battery svg { width: 32px; height: 17px; margin-right: 8px; vertical-align: -1px; }

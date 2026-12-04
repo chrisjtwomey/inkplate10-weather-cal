@@ -67,6 +67,7 @@ def test_every_page_takes_its_words_from_the_list(page_type):
         weather = create("mock", location="Cork", num_hours=6, metric=True)
         data = {name: fetch() for name, fetch in weather.datasets().items()}
         data["map_url"] = "map.png"
+        data["battery_percent"] = 97
         page = page_class("classic", page_type)(825, 1200, words=OTHER)
         page.template(**{k: data[k] for k in page.requires})
     soup = BeautifulSoup(str(page.airium), "html.parser")

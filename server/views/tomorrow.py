@@ -6,7 +6,7 @@ from .simplified import SimplifiedPage
 
 
 class TomorrowPage(SimplifiedPage):
-    requires = ("map_url", "daily_forecasts")
+    requires = ("map_url", "daily_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__(*geometry, **kwargs)
@@ -25,4 +25,4 @@ class TomorrowPage(SimplifiedPage):
             forecast = self.pick_tomorrow(kwargs["daily_forecasts"])
         if forecast is None:
             raise SkipPage("no forecast entry for tomorrow in daily_forecasts")
-        super().template(map_url=self.picture_url(kwargs), forecast=forecast)
+        super().template(map_url=self.picture_url(kwargs), forecast=forecast, battery_percent=kwargs.get("battery_percent"))

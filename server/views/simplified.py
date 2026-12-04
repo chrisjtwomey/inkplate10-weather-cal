@@ -39,6 +39,7 @@ class SimplifiedPage(Page):
                 with a.div(klass="inner-canvas-outer"):
                     with a.div(klass="inner-canvas"):
                         with a.div(klass="inner-canvas-content"):
+                            self.battery_corner(a, kwargs.get("battery_percent"))
                             # ── Map ──────────────────────────────────────────────────
                             with a.div(id="day-map-wrapper"):
                                 a.img(src=forecast["icon"], id="day-icon-bg")

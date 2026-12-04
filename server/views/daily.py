@@ -71,7 +71,7 @@ def _sun_cell(a, forecast, words):
 
 
 class DailyPage(DetailedPage):
-    requires = ("map_url", "daily_summary", "daily_forecasts")
+    requires = ("map_url", "daily_summary", "daily_forecasts", "battery_percent")
 
     def __init__(self, *geometry, **kwargs):
         super().__init__(*geometry, **kwargs)

@@ -59,6 +59,7 @@ class DetailedPage(Page):
                 with a.div(klass="inner-canvas-outer"):
                     with a.div(klass="inner-canvas"):
                         with a.div(klass="inner-canvas-content"):
+                            self.battery_corner(a, kwargs.get("battery_percent"))
                             with a.div(klass="bg-container"):
                                 with a.div(id="top-banner", klass="container"):
                                     with a.div(id="date-banner"):

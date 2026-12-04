@@ -91,3 +91,24 @@ def test_every_page_keeps_the_theme_contract(data, theme, page_type, picture, si
 
     if size[0] is not None and size[0] != size[1]:
         assert f"--picture-height:{size[0]:.2f}px" in soup.body["style"]
+
+
+def _page(theme, page_type, data):
+    page = page_class(theme, page_type)(825, 1200, words=THEMES[theme].words, place=PLACE)
+    with freeze_time(NOW):
+        page.template(**{k: data[k] for k in page.requires})
+    return BeautifulSoup(str(page.airium), "html.parser")
+
+
+@pytest.mark.parametrize("theme", sorted(THEMES))
+@pytest.mark.parametrize("page_type", PAGE_TYPES)
+def test_every_page_shows_the_displays_battery(data, theme, page_type):
+    battery = _page(theme, page_type, data).select_one(".battery")
+    assert battery.get_text() == "97%"
+    assert battery.select_one("svg .charge")
+
+
+@pytest.mark.parametrize("theme", sorted(THEMES))
+@pytest.mark.parametrize("page_type", PAGE_TYPES)
+def test_no_reading_shows_no_battery(data, theme, page_type):
+    assert _page(theme, page_type, {**data, "battery_percent": None}).select_one(".battery") is None

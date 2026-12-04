@@ -17,6 +17,16 @@ PNG_DIR = _VIEWS_DIR
 
 
 PICTURES = ("map", "photos")
+BATTERY_BAR = 20           # the glyph's charge bar when full, in its own units
+
+
+def battery_glyph(percent):
+    """A battery outline in the text's colour, its bar filled as far as ``percent``."""
+    return ('<svg viewBox="0 0 34 18" aria-hidden="true">'
+            '<rect x="1.5" y="1.5" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
+            '<rect x="30" y="6" width="3" height="6" fill="currentColor"/>'
+            f'<rect class="charge" x="5" y="5" width="{BATTERY_BAR * percent / 100:.1f}" height="8" fill="currentColor"/>'
+            '</svg>')
 
 
 class Page(_Page):
@@ -42,6 +52,13 @@ class Page(_Page):
         grow = self.picture_height - default
         return (f"--picture-height:{self.picture_height:.2f}px;--picture-grow:{grow:.2f}px;"
                 f"--picture-growth:{grow / default:.4f};")
+
+    @staticmethod
+    def battery_corner(a, percent):
+        """The display's battery in the page's top right corner, where the display drew it; nothing without
+        a reading."""
+        if percent is not None:
+            a.div(id="battery", klass="battery", _t=f"{battery_glyph(percent)}{percent}%")
 
     def picture_url(self, data) -> str:
         """Today's photo when this page shows photos and one is ready, else the map."""
